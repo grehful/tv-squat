@@ -3,7 +3,7 @@ name: Memory Price APK
 on:
   push:
     branches: ["**"]
-    paths: ["memprice-android/**", "tests/memprice.test.mjs", ".github/workflows/memprice-android.yml"]
+    paths: ["memprice-android/**", "tests/memprice.test.mjs", "tests/memprice/**", ".github/workflows/memprice-android.yml"]
   workflow_dispatch:
 
 jobs:
@@ -16,7 +16,10 @@ jobs:
           sudo apt-get update
           sudo apt-get install -y aapt apksigner zipalign dalvik-exchange android-sdk-platform-23
       - name: Test
-        run: node --test tests/memprice.test.mjs
+        run: |
+          node --test tests/memprice.test.mjs
+          javac -d /tmp/tp memprice-android/src/com/grehful/memprice/TrendParser.java tests/memprice/TrendParserTest.java
+          java -cp /tmp/tp TrendParserTest
       - name: Build APK
         run: ./memprice-android/build.sh
       - uses: actions/upload-artifact@v4

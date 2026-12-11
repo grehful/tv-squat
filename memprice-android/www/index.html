@@ -9,7 +9,6 @@
 <body>
   <header class="top">
     <h1>DRAM · NAND 가격 추이</h1>
-    <p class="lede" id="lede">—</p>
   </header>
 
   <nav class="tabs" role="tablist">
@@ -20,26 +19,20 @@
 
   <main>
     <section id="tab-home">
-      <div class="kpis" id="kpis"></div>
-
-      <div class="card">
-        <div class="head">
-          <h2>가격 추이 (USD)</h2>
-          <div class="seg" id="kind-seg">
-            <button data-kind="고정거래가" aria-pressed="true">고정거래가</button>
-            <button data-kind="현물가" aria-pressed="false">현물가</button>
-          </div>
+      <div class="sync">
+        <div>
+          <div class="sync-line" id="sync-line">자동 수집 준비 중</div>
+          <div class="sync-err" id="sync-err" hidden></div>
         </div>
-        <div class="chips" id="product-chips"></div>
-        <div class="chartbox" id="chart"></div>
-        <div class="head small">
-          <span class="note">점을 누르면 값이 보여요. 점선은 두 달 넘게 값이 없는 구간이에요.</span>
-          <div class="seg" id="scale-seg">
-            <button data-scale="linear" aria-pressed="true">일반</button>
-            <button data-scale="log" aria-pressed="false">로그</button>
-          </div>
-        </div>
+        <button class="btn small" id="refresh" type="button">새로고침</button>
       </div>
+
+      <div class="seg full" id="kind-seg">
+        <button data-kind="all" aria-pressed="true">전체</button>
+        <button data-kind="현물가" aria-pressed="false">현물가 (일별)</button>
+        <button data-kind="고정거래가" aria-pressed="false">고정거래가 (월별)</button>
+      </div>
+      <div class="watch card" id="watch"></div>
 
       <div class="card">
         <h2>TrendForce 분기 전망 (전분기 대비)</h2>
@@ -47,14 +40,50 @@
       </div>
 
       <div class="card">
-        <h2>최신 시세 확인하기</h2>
-        <p class="note">새 가격은 매달 말~초에 발표돼요. 아래에서 확인한 뒤 [기록] 탭에 입력하면 차트에 반영됩니다.</p>
+        <h2>원본 가격 페이지</h2>
+        <p class="note">앱은 이 페이지들을 하루 두 번 쯤 자동으로 읽어 그날 가격을 쌓아요. 현물가는 평일마다, 고정거래가는 한 달에 한 번 바뀝니다.</p>
         <div class="links">
-          <a class="btn ghost" href="https://www.trendforce.com/price/dram/dram_contract">DRAM 고정거래가</a>
           <a class="btn ghost" href="https://www.trendforce.com/price/dram/dram_spot">DRAM 현물가</a>
-          <a class="btn ghost" href="https://www.trendforce.com/price/flash/flash_contract">NAND 고정거래가</a>
           <a class="btn ghost" href="https://www.trendforce.com/price/flash/flash_spot">NAND 현물가</a>
+          <a class="btn ghost" href="https://www.trendforce.com/price/dram/dram_contract">DRAM 고정거래가</a>
+          <a class="btn ghost" href="https://www.trendforce.com/price/flash/flash_contract">NAND 고정거래가</a>
         </div>
+      </div>
+    </section>
+
+    <section id="tab-detail" hidden>
+      <button class="back" id="back" type="button">‹ 목록</button>
+      <div class="dhead">
+        <div class="dname" id="d-name">—</div>
+        <div class="dkind" id="d-kind">—</div>
+        <div class="dprice" id="d-price">—</div>
+        <div class="dchg" id="d-chg">—</div>
+        <div class="ddate" id="d-date">—</div>
+      </div>
+      <div class="card">
+        <div class="seg full" id="period-seg">
+          <button data-days="7">1주</button>
+          <button data-days="30">1개월</button>
+          <button data-days="90">3개월</button>
+          <button data-days="365">1년</button>
+          <button data-days="0">전체</button>
+        </div>
+        <div class="chartbox" id="chart"></div>
+        <div class="head small">
+          <span class="note" id="chart-note">—</span>
+          <div class="seg" id="scale-seg">
+            <button data-scale="linear" aria-pressed="true">일반</button>
+            <button data-scale="log" aria-pressed="false">로그</button>
+          </div>
+        </div>
+      </div>
+      <div class="stats card" id="stats"></div>
+      <div class="card">
+        <h2>기록</h2>
+        <div class="tablewrap">
+          <table><thead><tr><th>날짜</th><th class="num">평균</th><th class="num">고가</th><th class="num">저가</th><th class="num">전 기록 대비</th></tr></thead><tbody id="d-rows"></tbody></table>
+        </div>
+        <button class="btn ghost more" id="more" type="button" hidden>더 보기</button>
       </div>
     </section>
 
@@ -62,7 +91,7 @@
       <div class="card">
         <h2>새 가격 기록하기</h2>
         <form id="add-form" class="form">
-          <label>월 (또는 날짜)<input name="month" type="month" required></label>
+          <label>날짜 (고정거래가는 월)<input name="month" type="month" required></label>
           <label>품목<input name="product" list="products" required placeholder="DDR4 8Gb"></label>
           <label>종류
             <select name="kind"><option>고정거래가</option><option>현물가</option></select>
@@ -79,7 +108,7 @@
       <div class="card">
         <h2>내가 입력한 가격</h2>
         <p class="note" id="mine-empty">아직 입력한 가격이 없어요. 위 양식으로 첫 값을 추가해 보세요.</p>
-        <table><thead><tr><th>월</th><th>품목</th><th class="num">가격</th><th></th></tr></thead><tbody id="mine"></tbody></table>
+        <table><thead><tr><th>날짜</th><th>품목</th><th class="num">가격</th><th></th></tr></thead><tbody id="mine"></tbody></table>
       </div>
     </section>
 
@@ -93,7 +122,8 @@
       <div class="card">
         <h2>데이터와 용어 설명</h2>
         <p class="note"><b>고정거래가</b>는 메모리 제조사가 PC·모바일 업체 같은 대형 고객과 맺는 계약가격의 월평균이고, <b>현물가</b>는 유통 시장에서 그날그날 거래되는 가격이에요. 둘 다 칩·웨이퍼 단위 도매가라서 소비자용 RAM·SSD 값과는 달라요.</p>
-        <p class="note">기본으로 들어 있는 값(<span id="asof"></span> 기준)은 DRAMeXchange·TrendForce 수치를 인용한 뉴스 기사에서 모았어요. 기사마다 반올림이 조금씩 다르고, 찾지 못한 달은 비워 뒀어요. 정확한 값은 TrendForce에서 확인해 [기록] 탭으로 채워 주세요.</p>
+        <p class="note">출처는 세 가지예요. <b>자동</b>: 앱이 TrendForce 가격 페이지에서 직접 읽은 값(설치한 날부터 쌓여요). <b>조사</b>: 처음부터 들어 있던 값(<span id="asof"></span> 기준)으로, DRAMeXchange·TrendForce 수치를 인용한 뉴스 기사에서 모았어요. <b>직접 입력</b>: [기록] 탭에서 넣은 값. 같은 날짜·품목이면 직접 입력 → 자동 → 조사 순으로 우선해요.</p>
+        <p class="note">현물가 평균은 그날 거래 세션의 평균가, 고가·저가는 그날 범위예요. 고정거래가는 발표일에서 열흘을 뺀 달로 기록해요.</p>
       </div>
     </section>
   </main>
