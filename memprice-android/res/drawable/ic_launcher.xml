@@ -1,0 +1,12 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- 메모리 칩 위의 상승 선 그래프 -->
+<vector xmlns:android="http://schemas.android.com/apk/res/android"
+    android:width="108dp" android:height="108dp"
+    android:viewportWidth="108" android:viewportHeight="108">
+    <path android:fillColor="#1B2230" android:pathData="M0,0h108v108h-108z" />
+    <path android:fillColor="#3A4558" android:pathData="M24,24h60v60h-60z" />
+    <path android:fillColor="#8A96AA" android:pathData="M30,16h4v8h-4zM42,16h4v8h-4zM54,16h4v8h-4zM66,16h4v8h-4zM30,84h4v8h-4zM42,84h4v8h-4zM54,84h4v8h-4zM66,84h4v8h-4z" />
+    <path android:fillColor="#00000000" android:strokeColor="#4CC9F0" android:strokeWidth="5"
+        android:strokeLineCap="round" android:strokeLineJoin="round" android:pathData="M32,72L46,58L56,64L76,38" />
+    <path android:fillColor="#4CC9F0" android:pathData="M70,34h10v10z" />
+</vector>

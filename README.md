@@ -164,3 +164,24 @@ python scripts/download_vendor.py
 python -m unittest discover -s tests
 node --test tests/*.mjs
 ```
+
+---
+
+# 📈 메모리 시세 (DRAM · NAND 가격 추이) 안드로이드 앱
+
+`memprice-android/` 는 TV 스쿼트와 별개인 작은 앱으로, DRAM·NAND 고정거래가와 현물가 추이를 휴대폰에서 봅니다.
+
+- 카드: DDR4 8Gb·NAND 128Gb MLC 고정거래가, DDR5 16Gb·NAND 512Gb TLC 웨이퍼 현물가의 최신값과 직전 집계 대비 변화율
+- 차트: 고정거래가/현물가 전환, 품목 켜고 끄기, 일반/로그 눈금, 점을 누르면 값 표시 (두 달 넘게 빈 구간은 점선)
+- TrendForce 분기 전망 표, TrendForce 가격 페이지 바로가기
+- **[기록]** 탭에서 새로 발표된 가격을 입력하면 바로 반영 (휴대폰에만 저장, 같은 달 값은 입력값 우선)
+- 인터넷 권한 없이 동작. 출처 링크는 휴대폰 브라우저로 열림
+
+기본 데이터(`memprice-android/www/data.js`, 2026-12-11 기준)는 DRAMeXchange/TrendForce 수치를 인용한 뉴스 기사에서 모은 값이며 행마다 출처가 있습니다. 찾지 못한 달은 비어 있습니다.
+
+설치: GitHub의 **Actions → Memory Price APK** 에서 `memprice-apk` 를 받아 설치하거나, 직접 빌드합니다.
+
+```bash
+sudo apt-get install -y aapt apksigner zipalign dalvik-exchange android-sdk-platform-23 openjdk-17-jdk-headless
+./memprice-android/build.sh      # → memprice-android/build/memprice.apk
+```
