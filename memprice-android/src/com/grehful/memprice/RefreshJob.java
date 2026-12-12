@@ -24,9 +24,16 @@ public class RefreshJob extends JobService {
 
     @Override
     public boolean onStartJob(final JobParameters params) {
-        new Thread(() -> {
-            PriceUpdater.run(getApplicationContext());
-            jobFinished(params, false);
+        new Thread(new Runnable() {
+            @Override
+            public void run() {
+                try {
+                    PriceUpdater.run(getApplicationContext());
+                } catch (Throwable ignored) {
+                    // 다음 주기에 다시 시도
+                }
+                jobFinished(params, false);
+            }
         }, "price-refresh").start();
         return true;
     }

@@ -37,7 +37,11 @@ public class MainActivity extends Activity {
         });
         webView.addJavascriptInterface(new Bridge(), "MemNative");
         setContentView(webView);
-        RefreshJob.schedule(this);
+        try {
+            RefreshJob.schedule(this);
+        } catch (Throwable ignored) {
+            // 예약에 실패해도 앱은 열려야 한다 (열 때마다 수집은 화면에서 한다)
+        }
         if (savedInstanceState != null) webView.restoreState(savedInstanceState);
         else webView.loadUrl(START_URL);
     }
@@ -56,7 +60,7 @@ public class MainActivity extends Activity {
     }
 
     /** 화면(JS)에서 window.MemNative 로 부른다. */
-    private class Bridge {
+    public class Bridge {
         @JavascriptInterface
         public String rows() { return PriceUpdater.rowsJson(getApplicationContext()); }
 
@@ -66,10 +70,26 @@ public class MainActivity extends Activity {
         /** 백그라운드에서 갱신하고 끝나면 window.onNativeRefresh(status) 를 부른다. */
         @JavascriptInterface
         public void refresh() {
-            new Thread(() -> {
-                final String st = PriceUpdater.run(getApplicationContext());
-                runOnUiThread(() -> webView.evaluateJavascript(
-                    "window.onNativeRefresh && window.onNativeRefresh(" + st + ")", null));
+            // 람다 대신 익명 클래스: 이 빌드(dx)에서 람다는 안드로이드에 없는 LambdaMetafactory 를 불러 앱이 죽는다
+            new Thread(new Runnable() {
+                @Override
+                public void run() {
+                    String st;
+                    try {
+                        st = PriceUpdater.run(getApplicationContext());
+                    } catch (Throwable e) {
+                        st = "{\"ok\":false,\"errors\":\"수집 중 오류\"}";
+                    }
+                    final String status = st;
+                    runOnUiThread(new Runnable() {
+                        @Override
+                        public void run() {
+                            if (webView != null) {
+                                webView.evaluateJavascript("window.onNativeRefresh && window.onNativeRefresh(" + status + ")", null);
+                            }
+                        }
+                    });
+                }
             }, "price-refresh-ui").start();
         }
     }
