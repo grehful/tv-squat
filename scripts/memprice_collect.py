@@ -50,6 +50,17 @@ def number(s):
         return None
 
 
+def outline(page_html):
+    """표마다 앞에 있는 글자(제목·Last Update)와 머리글을 보여준다 (페이지 구조 확인용)."""
+    prev = 0
+    for i, m in enumerate(TABLE.finditer(page_html)):
+        ctx = text(page_html[prev:m.start()])[-160:]
+        heads = [text(c[1]) for c in CELL.findall(ROW.findall(m.group(1))[0])] if ROW.search(m.group(1)) else []
+        print(f"   [표 {i}] 앞: …{ctx!r}")
+        print(f"          머리글: {heads} · 행 {len(ROW.findall(m.group(1)))}")
+        prev = m.end()
+
+
 def parse(page_html):
     """→ (updated 'YYYY-MM-DD' 또는 None, [dict(name, avg, high, low, change)])"""
     m = UPDATED.search(page_html)
@@ -140,6 +151,7 @@ def collect(csv_path, dump_dir=None):
                 f.write(page)
         updated, items = parse(page)
         print(f"== {slug}: Last Update {updated}, 가격 {len(items)}개, HTML {len(page)}자")
+        outline(page)
         if not items:
             problems.append(f"{slug}: 가격 표를 찾지 못함")
             continue
