@@ -1,0 +1,83 @@
+date,product,kind,price,high,low,change_pct,item,source
+2026-11,128Gb TLC,고정거래가,9.967,15,8,0,128Gb TLC,https://www.trendforce.com/price/flash/flash_contract
+2026-11,1TB-mSATA/M.2 TLC PCIe-Value Grade,고정거래가,335.13,385,270,,1TB-mSATA/M.2 TLC PCIe-Value Grade,https://www.trendforce.com/price/flash/flash_contract
+2026-11,256GB-mSATA/M.2 TLC PCIe-Value Grade,고정거래가,156.5,185,130,,256GB-mSATA/M.2 TLC PCIe-Value Grade,https://www.trendforce.com/price/flash/flash_contract
+2026-11,256Gb TLC,고정거래가,12.696,15.5,8.5,-23.73,256Gb TLC,https://www.trendforce.com/price/flash/flash_contract
+2026-11,512GB-mSATA/M.2 TLC PCIe-Value Grade,고정거래가,206.88,225,170,,512GB-mSATA/M.2 TLC PCIe-Value Grade,https://www.trendforce.com/price/flash/flash_contract
+2026-11,ADATA,고정거래가,163.03,165.2,160.85,-4.49,ADATA,https://www.trendforce.com/price/flash/flash_contract
+2026-11,Kimtigo,고정거래가,135,152.6,117.5,0,Kimtigo,https://www.trendforce.com/price/flash/flash_contract
+2026-11,MLC 32Gb 4GBx8,고정거래가,21.2,24,20.6,0.63,MLC 32Gb 4GBx8,https://www.trendforce.com/price/flash/flash_contract
+2026-11,MLC 64Gb 8GBx8,고정거래가,45.087,55,42.3,0.41,MLC 64Gb 8GBx8,https://www.trendforce.com/price/flash/flash_contract
+2026-11,MicroSD 128GB,고정거래가,8.9,10.5,7.7,-2.2,MicroSD 128GB,https://www.trendforce.com/price/flash/flash_contract
+2026-11,MicroSD 16GB,고정거래가,2.135,2.4,1.9,-2.96,MicroSD 16GB,https://www.trendforce.com/price/flash/flash_contract
+2026-11,MicroSD 32GB,고정거래가,3,4.1,2.5,-3.23,MicroSD 32GB,https://www.trendforce.com/price/flash/flash_contract
+2026-11,MicroSD 64GB,고정거래가,4.45,5.8,3.9,-2.2,MicroSD 64GB,https://www.trendforce.com/price/flash/flash_contract
+2026-11,NAND 128Gb MLC,고정거래가,30.608,30.8,30.3,0,NAND 128Gb 16Gx8 MLC,https://www.trendforce.com/price/flash/flash_contract
+2026-11,NAND 32Gb 4Gx8 MLC,고정거래가,18.208,18.4,18,0,NAND 32Gb 4Gx8 MLC,https://www.trendforce.com/price/flash/flash_contract
+2026-11,NAND 512Gb TLC 웨이퍼,고정거래가,10.069,15,8,-20.46,512Gb TLC,https://www.trendforce.com/price/flash/flash_contract
+2026-11,NAND 64Gb 8Gx8 MLC,고정거래가,23.528,23.7,23.3,0,NAND 64Gb 8Gx8 MLC,https://www.trendforce.com/price/flash/flash_contract
+2026-11,PNY,고정거래가,370,370,370,0,PNY,https://www.trendforce.com/price/flash/flash_contract
+2026-11,SLC 1Gb 128MBx8,고정거래가,3.338,3.65,2.9,0,SLC 1Gb 128MBx8,https://www.trendforce.com/price/flash/flash_contract
+2026-11,SLC 2Gb 256MBx8,고정거래가,4.59,4.75,4.4,-0.11,SLC 2Gb 256MBx8,https://www.trendforce.com/price/flash/flash_contract
+2026-11,Samsung,고정거래가,248,248,248,-2.55,Samsung,https://www.trendforce.com/price/flash/flash_contract
+2026-11,Silicon Power,고정거래가,180.38,184.79,175.97,-3.95,Silicon Power,https://www.trendforce.com/price/flash/flash_contract
+2026-12,DDR3 4Gb 256Mx16,고정거래가,15.5,16.5,14,1.97,DDR3 4Gb 256Mx16,https://www.trendforce.com/price/dram/dram_contract
+2026-12,DDR3 4Gb 512Mx8 1600/1866,고정거래가,14.03,23.5,9.15,0,DDR3 4Gb 512Mx8 1600/1866,https://www.trendforce.com/price/dram/dram_contract
+2026-12,DDR4 16GB SO-DIMM,고정거래가,310,335,275,12.73,DDR4 16GB SO-DIMM,https://www.trendforce.com/price/dram/dram_contract
+2026-12,DDR4 16Gb (2Gx8) 3200,고정거래가,68,96,39.7,-0.73,DDR4 16Gb (2Gx8) 3200,https://www.trendforce.com/price/dram/dram_contract
+2026-12,DDR4 16Gb (2Gx8) eTT,고정거래가,10.6,11,9.6,-1.17,DDR4 16Gb (2Gx8) eTT,https://www.trendforce.com/price/dram/dram_contract
+2026-12,DDR4 16Gb 2Gx8,고정거래가,54,62,51,3.85,DDR4 16Gb 2Gx8,https://www.trendforce.com/price/dram/dram_contract
+2026-12,DDR4 4Gb 256Mx16,고정거래가,16,17,14,3.23,DDR4 4Gb 256Mx16,https://www.trendforce.com/price/dram/dram_contract
+2026-12,DDR4 8GB SO-DIMM,고정거래가,170,175,160,14.87,DDR4 8GB SO-DIMM,https://www.trendforce.com/price/dram/dram_contract
+2026-12,DDR4 8Gb,고정거래가,39.36,66,23.6,-1.11,DDR4 8Gb (1Gx8) 3200,https://www.trendforce.com/price/dram/dram_contract
+2026-12,DDR4 8Gb (1Gx8) eTT,고정거래가,4.52,4.75,4.1,-1.31,DDR4 8Gb (1Gx8) eTT,https://www.trendforce.com/price/dram/dram_contract
+2026-12,DDR4 8Gb 1Gx8,고정거래가,27.5,36,25,5.77,DDR4 8Gb 1Gx8,https://www.trendforce.com/price/dram/dram_contract
+2026-12,DDR4 UDIMM 16GB 3200,고정거래가,162.356,180,152,-0.19,DDR4 UDIMM 16GB 3200,https://www.trendforce.com/price/dram/dram_contract
+2026-12,DDR5 16Gb,고정거래가,52,66,36,-0.95,DDR5 16Gb (2Gx8) 4800/5600,https://www.trendforce.com/price/dram/dram_contract
+2026-12,DDR5 16Gb (2Gx8) eTT,고정거래가,30.25,32,29,-0.82,DDR5 16Gb (2Gx8) eTT,https://www.trendforce.com/price/dram/dram_contract
+2026-12,DDR5 8GB SO-DIMM,고정거래가,165,175,160,24.06,DDR5 8GB SO-DIMM,https://www.trendforce.com/price/dram/dram_contract
+2026-12,DDR5 RDIMM 32GB 4800/5600,고정거래가,1365,1450,1280,-12.78,DDR5 RDIMM 32GB 4800/5600,https://www.trendforce.com/price/dram/dram_contract
+2026-12,DDR5 UDIMM 16GB 4800/5600,고정거래가,243.667,279,225,-0.14,DDR5 UDIMM 16GB 4800/5600,https://www.trendforce.com/price/dram/dram_contract
+2026-12,GDDR5 8Gb,고정거래가,12.336,17.5,10.3,0,GDDR5 8Gb,https://www.trendforce.com/price/dram/dram_contract
+2026-12,GDDR6 8Gb,고정거래가,12.585,18,10.5,0.18,GDDR6 8Gb,https://www.trendforce.com/price/dram/dram_contract
+2026-12-07,128Gb TLC,현물가,9.967,15,8,0,128Gb TLC,https://www.trendforce.com/price/flash/flash_spot
+2026-12-07,1TB-mSATA/M.2 TLC PCIe-Value Grade,현물가,335.13,385,270,,1TB-mSATA/M.2 TLC PCIe-Value Grade,https://www.trendforce.com/price/flash/flash_spot
+2026-12-07,256GB-mSATA/M.2 TLC PCIe-Value Grade,현물가,156.5,185,130,,256GB-mSATA/M.2 TLC PCIe-Value Grade,https://www.trendforce.com/price/flash/flash_spot
+2026-12-07,256Gb TLC,현물가,12.696,15.5,8.5,-23.73,256Gb TLC,https://www.trendforce.com/price/flash/flash_spot
+2026-12-07,512GB-mSATA/M.2 TLC PCIe-Value Grade,현물가,206.88,225,170,,512GB-mSATA/M.2 TLC PCIe-Value Grade,https://www.trendforce.com/price/flash/flash_spot
+2026-12-07,ADATA,현물가,163.03,165.2,160.85,-4.49,ADATA,https://www.trendforce.com/price/flash/flash_spot
+2026-12-07,Kimtigo,현물가,135,152.6,117.5,0,Kimtigo,https://www.trendforce.com/price/flash/flash_spot
+2026-12-07,MLC 32Gb 4GBx8,현물가,21.2,24,20.6,0.63,MLC 32Gb 4GBx8,https://www.trendforce.com/price/flash/flash_spot
+2026-12-07,MLC 64Gb 8GBx8,현물가,45.087,55,42.3,0.41,MLC 64Gb 8GBx8,https://www.trendforce.com/price/flash/flash_spot
+2026-12-07,MicroSD 128GB,현물가,8.9,10.5,7.7,-2.2,MicroSD 128GB,https://www.trendforce.com/price/flash/flash_spot
+2026-12-07,MicroSD 16GB,현물가,2.135,2.4,1.9,-2.96,MicroSD 16GB,https://www.trendforce.com/price/flash/flash_spot
+2026-12-07,MicroSD 32GB,현물가,3,4.1,2.5,-3.23,MicroSD 32GB,https://www.trendforce.com/price/flash/flash_spot
+2026-12-07,MicroSD 64GB,현물가,4.45,5.8,3.9,-2.2,MicroSD 64GB,https://www.trendforce.com/price/flash/flash_spot
+2026-12-07,NAND 128Gb MLC,현물가,30.608,30.8,30.3,0,NAND 128Gb 16Gx8 MLC,https://www.trendforce.com/price/flash/flash_spot
+2026-12-07,NAND 32Gb 4Gx8 MLC,현물가,18.208,18.4,18,0,NAND 32Gb 4Gx8 MLC,https://www.trendforce.com/price/flash/flash_spot
+2026-12-07,NAND 512Gb TLC 웨이퍼,현물가,10.069,15,8,-20.46,512Gb TLC,https://www.trendforce.com/price/flash/flash_spot
+2026-12-07,NAND 64Gb 8Gx8 MLC,현물가,23.528,23.7,23.3,0,NAND 64Gb 8Gx8 MLC,https://www.trendforce.com/price/flash/flash_spot
+2026-12-07,PNY,현물가,370,370,370,0,PNY,https://www.trendforce.com/price/flash/flash_spot
+2026-12-07,SLC 1Gb 128MBx8,현물가,3.338,3.65,2.9,0,SLC 1Gb 128MBx8,https://www.trendforce.com/price/flash/flash_spot
+2026-12-07,SLC 2Gb 256MBx8,현물가,4.59,4.75,4.4,-0.11,SLC 2Gb 256MBx8,https://www.trendforce.com/price/flash/flash_spot
+2026-12-07,Samsung,현물가,248,248,248,-2.55,Samsung,https://www.trendforce.com/price/flash/flash_spot
+2026-12-07,Silicon Power,현물가,180.38,184.79,175.97,-3.95,Silicon Power,https://www.trendforce.com/price/flash/flash_spot
+2026-12-17,DDR3 4Gb 256Mx16,현물가,15.5,16.5,14,1.97,DDR3 4Gb 256Mx16,https://www.trendforce.com/price/dram/dram_spot
+2026-12-17,DDR3 4Gb 512Mx8 1600/1866,현물가,14.03,23.5,9.15,0,DDR3 4Gb 512Mx8 1600/1866,https://www.trendforce.com/price/dram/dram_spot
+2026-12-17,DDR4 16GB SO-DIMM,현물가,310,335,275,12.73,DDR4 16GB SO-DIMM,https://www.trendforce.com/price/dram/dram_spot
+2026-12-17,DDR4 16Gb (2Gx8) 3200,현물가,68,96,39.7,-0.73,DDR4 16Gb (2Gx8) 3200,https://www.trendforce.com/price/dram/dram_spot
+2026-12-17,DDR4 16Gb (2Gx8) eTT,현물가,10.6,11,9.6,-1.17,DDR4 16Gb (2Gx8) eTT,https://www.trendforce.com/price/dram/dram_spot
+2026-12-17,DDR4 16Gb 2Gx8,현물가,54,62,51,3.85,DDR4 16Gb 2Gx8,https://www.trendforce.com/price/dram/dram_spot
+2026-12-17,DDR4 4Gb 256Mx16,현물가,16,17,14,3.23,DDR4 4Gb 256Mx16,https://www.trendforce.com/price/dram/dram_spot
+2026-12-17,DDR4 8GB SO-DIMM,현물가,170,175,160,14.87,DDR4 8GB SO-DIMM,https://www.trendforce.com/price/dram/dram_spot
+2026-12-17,DDR4 8Gb,현물가,39.36,66,23.6,-1.11,DDR4 8Gb (1Gx8) 3200,https://www.trendforce.com/price/dram/dram_spot
+2026-12-17,DDR4 8Gb (1Gx8) eTT,현물가,4.52,4.75,4.1,-1.31,DDR4 8Gb (1Gx8) eTT,https://www.trendforce.com/price/dram/dram_spot
+2026-12-17,DDR4 8Gb 1Gx8,현물가,27.5,36,25,5.77,DDR4 8Gb 1Gx8,https://www.trendforce.com/price/dram/dram_spot
+2026-12-17,DDR4 UDIMM 16GB 3200,현물가,162.356,180,152,-0.19,DDR4 UDIMM 16GB 3200,https://www.trendforce.com/price/dram/dram_spot
+2026-12-17,DDR5 16Gb,현물가,52,66,36,-0.95,DDR5 16Gb (2Gx8) 4800/5600,https://www.trendforce.com/price/dram/dram_spot
+2026-12-17,DDR5 16Gb (2Gx8) eTT,현물가,30.25,32,29,-0.82,DDR5 16Gb (2Gx8) eTT,https://www.trendforce.com/price/dram/dram_spot
+2026-12-17,DDR5 8GB SO-DIMM,현물가,165,175,160,24.06,DDR5 8GB SO-DIMM,https://www.trendforce.com/price/dram/dram_spot
+2026-12-17,DDR5 RDIMM 32GB 4800/5600,현물가,1365,1450,1280,-12.78,DDR5 RDIMM 32GB 4800/5600,https://www.trendforce.com/price/dram/dram_spot
+2026-12-17,DDR5 UDIMM 16GB 4800/5600,현물가,243.667,279,225,-0.14,DDR5 UDIMM 16GB 4800/5600,https://www.trendforce.com/price/dram/dram_spot
+2026-12-17,GDDR5 8Gb,현물가,12.336,17.5,10.3,0,GDDR5 8Gb,https://www.trendforce.com/price/dram/dram_spot
+2026-12-17,GDDR6 8Gb,현물가,12.585,18,10.5,0.18,GDDR6 8Gb,https://www.trendforce.com/price/dram/dram_spot
