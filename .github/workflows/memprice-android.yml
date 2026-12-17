@@ -18,8 +18,8 @@ jobs:
       - name: Test
         run: |
           node --test tests/memprice.test.mjs
-          javac -d /tmp/tp memprice-android/src/com/grehful/memprice/TrendParser.java tests/memprice/TrendParserTest.java
-          java -cp /tmp/tp TrendParserTest
+          javac -d /tmp/cr memprice-android/src/com/grehful/memprice/CsvReader.java tests/memprice/CsvReaderTest.java
+          java -cp /tmp/cr CsvReaderTest
       - name: Build APK
         run: ./memprice-android/build.sh
       - uses: actions/upload-artifact@v4

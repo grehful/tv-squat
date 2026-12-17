@@ -171,13 +171,13 @@ node --test tests/*.mjs
 
 `memprice-android/` 는 TV 스쿼트와 별개인 작은 앱으로, DRAM·NAND 고정거래가와 현물가 추이를 휴대폰에서 봅니다.
 
-- **일별 자동 수집**: 하루 두 번 쯤(앱을 안 열어도, 네트워크 있을 때) TrendForce 가격 페이지 4곳(DRAM/NAND 현물가·고정거래가)을 읽어 그날 평균가·고가·저가를 저장. 앱을 열 때 6시간 넘게 지났으면 바로 수집, [새로고침]으로 수동 수집
+- **일별 자동 수집**: GitHub Actions(`.github/workflows/memprice-collect.yml`)가 평일마다 TrendForce DRAM/NAND 가격 페이지를 읽어 `data/memprice/daily.csv` 에 표마다(칩 현물, 모듈, GDDR, NAND 칩, 웨이퍼, 메모리카드, 고정거래가) 평균·고가·저가·등락을 쌓음. 앱은 이 CSV를 받아 옴(앱을 열 때 6시간 지났으면, 그 밖에 하루 두 번쯤, [새로고침])
 - **주식 앱 같은 화면**: 품목 목록(현재가, 전 기록 대비 등락, 미니 차트) → 누르면 상세(1주·1개월·3개월·1년·전체, 고가~저가 막대, 터치 십자선, 기간 등락·최고·최저, 일별 기록표). 상승 빨강 / 하락 파랑
 - TrendForce 분기 전망 표, 원본 가격 페이지 바로가기
 - **[기록]** 탭에서 가격 직접 입력 (현물가는 날짜, 고정거래가는 월). 같은 날짜·품목이면 직접 입력 → 자동 → 조사값 순으로 우선
 
-일별 기록은 **설치한 날부터** 쌓입니다(과거 일별 값은 없음). 처음부터 들어 있는 값(`memprice-android/www/data.js`, 2026-12-11 기준)은 DRAMeXchange/TrendForce 수치를 인용한 뉴스 기사에서 모은 월별 값입니다.
-자동 수집은 페이지의 표를 머리글("Average", "High/Low", "Change")로 찾아 읽습니다. TrendForce가 페이지 구조를 바꾸거나 접속을 막으면 실패할 수 있고, 그때는 화면 위쪽에 이유가 표시됩니다.
+일별 기록은 **2026-12-17부터** 쌓입니다(과거 일별 값은 없음). 처음부터 들어 있는 값(`memprice-android/www/data.js`, 2026-12-11 기준)은 DRAMeXchange/TrendForce 수치를 인용한 뉴스 기사에서 모은 월별 값입니다.
+수집 스크립트(`scripts/memprice_collect.py`)는 표 앞의 제목("DRAM Spot Price", "NAND Flash Contract Price (2H Oct)")과 "Last Update" 날짜로 표를 구분하고, 열은 머리글("Average", "High/Low", "Change")로 찾습니다. 무료로 공개되는 고정거래가는 한 달 늦은 값입니다. 매일 수집(schedule)은 저장소 기본 브랜치에서만 돕니다.
 
 설치: GitHub의 **Actions → Memory Price APK** 에서 `memprice-apk` 를 받아 설치하거나, 직접 빌드합니다.
 

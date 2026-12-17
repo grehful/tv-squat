@@ -41,7 +41,7 @@
 
       <div class="card">
         <h2>원본 가격 페이지</h2>
-        <p class="note">앱은 이 페이지들을 하루 두 번 쯤 자동으로 읽어 그날 가격을 쌓아요. 현물가는 평일마다, 고정거래가는 한 달에 한 번 바뀝니다.</p>
+        <p class="note">GitHub에서 평일마다 이 페이지들을 읽어 가격을 쌓고, 앱은 그 기록을 받아 와요. DRAM 칩 현물가는 매일, 모듈·웨이퍼·NAND 현물가는 대개 주 1회 바뀌어요. 무료로 공개되는 고정거래가는 한 달 늦은 값이에요.</p>
         <div class="links">
           <a class="btn ghost" href="https://www.trendforce.com/price/dram/dram_spot">DRAM 현물가</a>
           <a class="btn ghost" href="https://www.trendforce.com/price/flash/flash_spot">NAND 현물가</a>
@@ -122,8 +122,8 @@
       <div class="card">
         <h2>데이터와 용어 설명</h2>
         <p class="note"><b>고정거래가</b>는 메모리 제조사가 PC·모바일 업체 같은 대형 고객과 맺는 계약가격의 월평균이고, <b>현물가</b>는 유통 시장에서 그날그날 거래되는 가격이에요. 둘 다 칩·웨이퍼 단위 도매가라서 소비자용 RAM·SSD 값과는 달라요.</p>
-        <p class="note">출처는 세 가지예요. <b>자동</b>: 앱이 TrendForce 가격 페이지에서 직접 읽은 값(설치한 날부터 쌓여요). <b>조사</b>: 처음부터 들어 있던 값(<span id="asof"></span> 기준)으로, DRAMeXchange·TrendForce 수치를 인용한 뉴스 기사에서 모았어요. <b>직접 입력</b>: [기록] 탭에서 넣은 값. 같은 날짜·품목이면 직접 입력 → 자동 → 조사 순으로 우선해요.</p>
-        <p class="note">현물가 평균은 그날 거래 세션의 평균가, 고가·저가는 그날 범위예요. 고정거래가는 발표일에서 열흘을 뺀 달로 기록해요.</p>
+        <p class="note">출처는 세 가지예요. <b>자동</b>: GitHub Actions가 평일마다 TrendForce 가격 페이지에서 읽어 저장소(data/memprice/daily.csv)에 쌓은 값(2026년 12월 17일부터). <b>조사</b>: 처음부터 들어 있던 값(<span id="asof"></span> 기준)으로, DRAMeXchange·TrendForce 수치를 인용한 뉴스 기사에서 모았어요. <b>직접 입력</b>: [기록] 탭에서 넣은 값. 같은 날짜·품목이면 직접 입력 → 자동 → 조사 순으로 우선해요.</p>
+        <p class="note">현물가 평균은 거래 세션의 평균가, 고가·저가는 그날(주간 표는 그 주) 범위예요. 고정거래가는 표 제목의 달(예: 2H Oct → 10월)로 기록해요.</p>
       </div>
     </section>
   </main>

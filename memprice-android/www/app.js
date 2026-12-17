@@ -58,16 +58,18 @@
   function renderSync(st) {
     const line = $('sync-line'), err = $('sync-err'), btn = $('refresh');
     if (!Native) {
-      line.textContent = '미리보기: 자동 수집은 안드로이드 앱에서만 동작해요';
+      line.textContent = '미리보기: 일별 가격 받기는 안드로이드 앱에서만 동작해요';
       btn.hidden = true; err.hidden = true; return;
     }
     btn.disabled = refreshing;
     btn.textContent = refreshing ? '수집 중…' : '새로고침';
-    if (refreshing) { line.textContent = 'TrendForce에서 가격을 받는 중…'; return; }
-    if (!st || !st.at) { line.textContent = '아직 자동 수집 기록이 없어요'; err.hidden = true; return; }
+    if (refreshing) { line.textContent = '매일 쌓인 가격을 받는 중…'; return; }
+    if (!st || !st.at) { line.textContent = '아직 받은 가격 기록이 없어요'; err.hidden = true; return; }
     const d = new Date(st.at);
     const when = (d.getMonth() + 1) + '/' + d.getDate() + ' ' + String(d.getHours()).padStart(2, '0') + ':' + String(d.getMinutes()).padStart(2, '0');
-    line.textContent = st.ok ? '마지막 수집 ' + when + ' · 가격 ' + st.found + '개 (새 기록 ' + st.added + '개)' : '마지막 수집 ' + when + ' · 실패';
+    line.textContent = st.ok
+      ? '동기화 ' + when + ' · 가격 기록 ' + st.found + '개' + (st.latest ? ' · 최신 현물가 ' + fmtDate(st.latest) : '')
+      : '동기화 ' + when + ' · 실패';
     err.textContent = st.errors || '';
     err.hidden = !st.errors;
   }
