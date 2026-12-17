@@ -1,0 +1,51 @@
+name: Memory Price Daily Collect
+
+# 평일마다 TrendForce DRAM/NAND 가격 페이지를 읽어 data/memprice/daily.csv 에 쌓는다.
+# TrendForce 는 현물가를 GMT+8 18시쯤 갱신하므로 UTC 11시 넘어 한 번, 다음 날 아침에 한 번 더 확인한다.
+# (schedule 은 저장소 기본 브랜치에 있는 이 파일로만 실행된다)
+on:
+  schedule:
+    - cron: "37 11 * * 1-5"
+    - cron: "37 2 * * 2-6"
+  workflow_dispatch:
+  push:
+    paths: ["scripts/memprice_collect.py", ".github/workflows/memprice-collect.yml"]
+
+permissions:
+  contents: write
+
+concurrency:
+  group: memprice-collect-${{ github.ref }}
+  cancel-in-progress: false
+
+jobs:
+  collect:
+    runs-on: ubuntu-24.04
+    steps:
+      - uses: actions/checkout@v4
+      - name: Test parser
+        run: python3 -m unittest tests/test_memprice_collect.py
+      - name: Collect prices
+        id: collect
+        run: python3 scripts/memprice_collect.py --dump /tmp/memprice-html
+      - name: Keep fetched pages for debugging
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: memprice-html
+          path: /tmp/memprice-html
+          if-no-files-found: ignore
+          retention-days: 7
+      - name: Commit new prices
+        if: steps.collect.outcome == 'success'
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add data/memprice/daily.csv
+          if git diff --cached --quiet; then echo "새 가격 없음"; exit 0; fi
+          git commit -m "memprice: daily prices $(date -u +%Y-%m-%d)"
+          for i in 1 2 3; do
+            git pull --rebase origin "${GITHUB_REF_NAME}" && git push origin "HEAD:${GITHUB_REF_NAME}" && exit 0
+            sleep $((i * 5))
+          done
+          exit 1
