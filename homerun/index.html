@@ -1,0 +1,157 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover,user-scalable=no">
+<title>홈런 더비</title>
+<meta name="theme-color" content="#070d24">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Black+Han+Sans&family=Noto+Sans+KR:wght@500;700;900&display=swap" rel="stylesheet">
+<style>
+:root{--night:#070d24;--panel:rgba(7,13,36,.88);--ink:#f4f6ff;--dim:#a9b3d6;--gold:#ffd23f;--red:#ff4d5a;--grass:#2f9e52}
+*{box-sizing:border-box;min-width:0}
+html,body{margin:0;height:100%;background:var(--night);color:var(--ink);overflow:hidden;
+  font:16px/1.5 "Noto Sans KR",system-ui,sans-serif;-webkit-user-select:none;user-select:none;touch-action:manipulation;-webkit-tap-highlight-color:transparent}
+canvas{position:fixed;inset:0;width:100%;height:100%;display:block}
+h1,h2,.big{font-family:"Black Han Sans","Noto Sans KR",sans-serif;font-weight:400;letter-spacing:.01em;margin:0}
+button{font:inherit;font-weight:700;border:0;border-radius:14px;min-height:48px;padding:10px 20px;cursor:pointer;color:var(--night);background:var(--gold)}
+button.ghost{background:rgba(255,255,255,.12);color:var(--ink)}
+button:focus-visible{outline:3px solid #fff;outline-offset:2px}
+.ov{position:fixed;inset:0;display:none;place-items:center;padding:max(16px,env(safe-area-inset-top)) max(16px,env(safe-area-inset-right)) max(16px,env(safe-area-inset-bottom)) max(16px,env(safe-area-inset-left));
+  background:radial-gradient(ellipse at 50% 0%,rgba(30,50,120,.55),rgba(5,9,26,.92) 70%);overflow:auto;z-index:10}
+.ov.on{display:grid}
+.card{width:min(860px,100%);display:grid;gap:18px}
+#title h1{font-size:clamp(48px,11vw,112px);line-height:.95;color:var(--gold);text-shadow:0 6px 0 #a3420d,0 14px 30px rgba(0,0,0,.5)}
+#title .sub{font-size:clamp(16px,2.4vw,21px);color:var(--dim);margin-top:6px}
+.steps{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:12px}
+.steps div{background:rgba(255,255,255,.07);border-radius:14px;padding:12px 14px;font-size:15px}
+.steps b{display:block;font-family:"Black Han Sans",sans-serif;font-weight:400;font-size:22px;color:var(--gold)}
+.row{display:flex;flex-wrap:wrap;gap:10px;align-items:center}
+.row button.main{font-size:22px;padding:12px 34px}
+.warn{font-size:14px;color:#ffc3c8}
+.chip{display:inline-block;font-size:13px;padding:4px 10px;border-radius:99px;background:rgba(255,255,255,.1);color:var(--dim)}
+.chip.ok{background:rgba(47,158,82,.3);color:#b9f5c9}
+@media (max-width:640px),(max-height:430px){.steps{grid-template-columns:minmax(0,1fr)}.steps div{padding:8px 12px}}
+/* 설정 */
+.set{display:grid;grid-template-columns:8.5em minmax(0,1fr);gap:12px 14px;align-items:center}
+.seg{display:flex;flex-wrap:wrap;gap:6px}
+.seg button{min-height:44px;padding:6px 14px;background:rgba(255,255,255,.1);color:var(--ink)}
+.seg button[aria-pressed=true]{background:var(--gold);color:var(--night)}
+input[type=range]{width:100%;accent-color:var(--gold);height:44px}
+.meter{height:14px;border-radius:7px;background:rgba(255,255,255,.1);overflow:hidden;position:relative}
+.meter i{position:absolute;inset:0 auto 0 0;background:linear-gradient(90deg,var(--grass),var(--gold),var(--red));width:0}
+.meter s{position:absolute;top:-3px;bottom:-3px;width:2px;background:#fff}
+/* 보정 */
+#calib .lamp{width:min(42vh,42vw);aspect-ratio:1;border-radius:50%;margin:0 auto;background:#1a2450;transition:background .05s}
+#calib .lamp.on{background:var(--gold);box-shadow:0 0 80px var(--gold)}
+/* HUD */
+#hud{position:fixed;inset:0;pointer-events:none;display:none;z-index:5}
+#hud.on{display:block}
+.board{position:absolute;left:max(12px,env(safe-area-inset-left));top:max(10px,env(safe-area-inset-top));background:rgba(5,9,26,.78);border-radius:14px;padding:8px 14px;display:flex;gap:16px;align-items:center}
+.board .big{font-size:clamp(26px,5vw,44px);color:var(--gold);line-height:1}
+.board small{display:block;font-size:12px;color:var(--dim)}
+.outs{display:flex;gap:4px;flex-wrap:wrap;max-width:150px}
+.outs i{width:11px;height:11px;border-radius:50%;background:rgba(255,255,255,.22)}
+.outs i.x{background:var(--red)}
+.pinfo{position:absolute;right:max(12px,env(safe-area-inset-right));top:max(10px,env(safe-area-inset-top));text-align:right;background:rgba(5,9,26,.78);border-radius:14px;padding:6px 12px;font-weight:700}
+.pinfo span{display:block;font-size:12px;color:var(--dim);font-weight:500}
+#quit{pointer-events:auto;position:absolute;right:max(12px,env(safe-area-inset-right));bottom:max(10px,env(safe-area-inset-bottom));min-height:40px;padding:6px 14px;font-size:14px}
+.hint{position:absolute;left:50%;bottom:max(14px,env(safe-area-inset-bottom));transform:translateX(-50%);font-size:14px;color:var(--dim);background:rgba(5,9,26,.6);padding:4px 12px;border-radius:99px;white-space:nowrap}
+#banner{position:absolute;left:0;right:0;top:20%;text-align:center;opacity:0}
+#banner .big{font-size:clamp(48px,12vw,140px);line-height:1;color:#fff;text-shadow:0 5px 0 rgba(0,0,0,.45),0 0 40px rgba(0,0,0,.5)}
+#banner.hr .big{color:var(--gold);text-shadow:0 6px 0 #b3400d,0 0 60px rgba(255,170,40,.8)}
+#banner.out .big{color:#e8ecff}
+#banner p{margin:6px 0 0;font-size:clamp(15px,2.4vw,22px);font-weight:700;text-shadow:0 2px 6px #000}
+#banner.show{animation:pop 1.9s cubic-bezier(.2,1.4,.4,1) forwards}
+#banner.show.long{animation-duration:3.4s}
+@keyframes pop{0%{opacity:0;transform:scale(.4)}10%{opacity:1;transform:scale(1.08)}18%{transform:scale(1)}85%{opacity:1}100%{opacity:0;transform:scale(1)}}
+#end .score{font-size:clamp(64px,16vw,150px);color:var(--gold);line-height:1}
+.stats{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px}
+.stats div{background:rgba(255,255,255,.07);border-radius:14px;padding:10px 14px}
+.stats b{display:block;font-size:26px}
+.stats small{color:var(--dim)}
+#portrait{display:none;position:fixed;left:50%;top:50%;transform:translate(-50%,-50%);z-index:4;background:rgba(5,9,26,.8);padding:10px 16px;border-radius:12px;pointer-events:none}
+@media (orientation:portrait){#hud.on~#portrait{display:block}}
+@media (prefers-reduced-motion:reduce){#banner.show{animation-duration:2.4s}}
+</style>
+</head>
+<body>
+<canvas id="c"></canvas>
+
+<section id="title" class="ov on" aria-label="시작 화면">
+  <div class="card">
+    <div>
+      <h1>홈런 더비</h1>
+      <div class="sub">폰을 배트처럼 휘둘러 담장을 넘기세요. 제대로 맞으면 시간이 멈춥니다.</div>
+    </div>
+    <div class="steps">
+      <div><b>1. 미러링</b>폰 화면을 TV로 미러링해요 (Smart View · AirPlay)</div>
+      <div><b>2. 그립</b>폰을 가로로 두 손에 쥐어요. 손목 스트랩을 꼭 걸어주세요</div>
+      <div><b>3. 스윙</b>TV 속 공이 홈플레이트에 들어올 때 힘껏 휘둘러요</div>
+    </div>
+    <div class="row">
+      <button class="main" id="play">플레이 볼!</button>
+      <button class="ghost" id="toCalib">TV 지연 맞추기</button>
+      <button class="ghost" id="toSet">설정</button>
+    </div>
+    <div class="row"><span class="chip" id="sensChip">센서: 시작하면 연결돼요</span><span class="chip" id="delayChip"></span><span class="chip" id="bestChip"></span></div>
+    <div class="warn">폰이 손에서 빠지지 않게 꽉 잡고, TV 쪽이 아니라 옆을 향해 휘두르세요. 센서가 없는 기기에서는 화면을 탭하거나 스페이스바로 칠 수 있어요.</div>
+  </div>
+</section>
+
+<section id="settings" class="ov" aria-label="설정">
+  <div class="card">
+    <h2 style="font-size:36px">설정</h2>
+    <div class="set">
+      <span>난이도</span><div class="seg" data-k="diff"><button>쉬움</button><button>보통</button><button>어려움</button></div>
+      <span>스윙 감도</span><div class="seg" data-k="sens"><button>둔하게</button><button>보통</button><button>예민하게</button></div>
+      <span>흔들어 보기</span><div><div class="meter"><i id="meterBar"></i><s id="meterThr"></s></div><small style="color:var(--dim)">폰을 휘두르면 흰 선을 넘을 때 스윙으로 인식해요</small></div>
+      <span>TV 지연</span><div><input type="range" id="delay" min="0" max="500" step="5"><small id="delayVal" style="color:var(--dim)"></small></div>
+      <span>아웃 수</span><div class="seg" data-k="outs"><button>5</button><button>10</button><button>15</button></div>
+      <span>타이밍 가이드</span><div class="seg" data-k="guide"><button>끄기</button><button>켜기</button></div>
+      <span>소리</span><div class="seg" data-k="sound"><button>끄기</button><button>켜기</button></div>
+    </div>
+    <div class="row"><button id="setDone">완료</button></div>
+  </div>
+</section>
+
+<section id="calib" class="ov" aria-label="TV 지연 맞추기">
+  <div class="card" style="text-align:center">
+    <h2 style="font-size:32px">TV 지연 맞추기</h2>
+    <p style="margin:0;color:var(--dim)"><b style="color:var(--ink)">TV 화면</b>을 보면서, 원이 노랗게 번쩍이는 순간에 맞춰 폰을 휘두르거나 화면을 탭하세요. 8번 하면 끝나요.</p>
+    <div class="lamp" id="lamp"></div>
+    <p id="calibMsg" style="margin:0;font-weight:700">0 / 8</p>
+    <div class="row" style="justify-content:center"><button id="calibAgain" class="ghost">다시</button><button id="calibDone">완료</button></div>
+  </div>
+</section>
+
+<section id="end" class="ov" aria-label="결과">
+  <div class="card" style="text-align:center">
+    <h2 style="font-size:30px;color:var(--dim)">홈런 더비 결과</h2>
+    <div class="big score" id="endScore">0</div>
+    <div id="endMsg" style="font-weight:700;font-size:20px"></div>
+    <div class="stats">
+      <div><small>최장 비거리</small><b id="endLong">-</b></div>
+      <div><small>퍼펙트 타격</small><b id="endPerf">0</b></div>
+      <div><small>최고 기록</small><b id="endBest">0</b></div>
+    </div>
+    <div class="row" style="justify-content:center"><button id="again" class="main" style="font-size:22px">한 번 더!</button><button id="home" class="ghost">처음으로</button></div>
+  </div>
+</section>
+
+<div id="hud">
+  <div class="board">
+    <div><small>홈런</small><span class="big" id="hrN">0</span></div>
+    <div><small>아웃</small><div class="outs" id="outs"></div></div>
+    <div><small>최장</small><b id="longN">-</b></div>
+  </div>
+  <div class="pinfo" id="pinfo"><span>투구</span>-</div>
+  <div id="banner"><div class="big" id="bTitle"></div><p id="bSub"></p></div>
+  <div class="hint" id="hint">공이 홈플레이트에 들어올 때 휘두르세요</div>
+  <button id="quit" class="ghost">그만하기</button>
+</div>
+<div id="portrait">폰을 가로로 돌리면 더 크게 보여요</div>
+
+<script type="module" src="game.js"></script>
+</body>
+</html>
