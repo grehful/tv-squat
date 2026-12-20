@@ -9,7 +9,7 @@ const rand = (a, b) => a + (b - a) * Math.random();
 const clamp = (v, a, b) => Math.max(a, Math.min(b, v));
 
 // ---------- 설정 ----------
-const DEF = { diff: 1, sens: 1, delay: 0, outs: 1, guide: 1, sound: 1 };
+const DEF = { diff: 1, sens: 1, delay: 0, outs: 1, guide: 1, sound: 1, bgm: 2 };
 const S = (() => {
   try { return { ...DEF, ...JSON.parse(localStorage.getItem("hr-settings") || "{}") }; } catch { return { ...DEF }; }
 })();
@@ -170,6 +170,30 @@ const SND = {
   ooh() { SND.crowd(0.22, 0.1); setTimeout(() => SND.crowd(0.05, 0.6), 900); },
 };
 
+// ---------- 배경음악 (bgm.mp3 가 같이 있을 때만) ----------
+// 통째로 받아 blob 주소로 재생한다 (앱 WebView에서 스트리밍 요청이 꼬이지 않게)
+const BGM = { el: null, cur: 0, duck: 1, on: false };
+const BGM_VOL = [0, 0.25, 0.5];
+(async () => {
+  try {
+    const r = await fetch("bgm.mp3");
+    if (!r.ok) return;
+    const el = new Audio(URL.createObjectURL(await r.blob()));
+    el.loop = true; el.volume = 0;
+    BGM.el = el;
+    for (const e of document.querySelectorAll(".bgmRow")) e.hidden = false;
+    if (BGM.on) bgmPlay();
+  } catch {}
+})();
+function bgmPlay() { BGM.on = true; BGM.el?.play().catch(() => {}); }
+function bgmStop() { BGM.on = false; BGM.el?.pause(); }
+function bgmTick(dtR) {
+  if (!BGM.el) return;
+  const target = BGM_VOL[S.bgm] * BGM.duck;
+  BGM.cur += (target - BGM.cur) * Math.min(1, dtR * 3);
+  BGM.el.volume = clamp(BGM.cur, 0, 1);
+}
+
 // ---------- 게임 상태 ----------
 const G = {
   state: "title", t0: 0, outs: 0, hr: 0, perf: 0, longest: 0,
@@ -267,7 +291,7 @@ function hit(c) {
   G.flash = big ? 1 : c.quality === "perfect" ? 0.6 : 0.25;
   G.shake = big ? 22 : c.quality === "perfect" ? 10 : 4;
   sparks(c.quality === "perfect" ? 70 : 25);
-  if (big) { G.slow = { t: 0 }; SND.muffle(true); }
+  if (big) { G.slow = { t: 0 }; SND.muffle(true); BGM.duck = 0.12; }
   else if (c.quality !== "weak") SND.ooh();
 }
 
@@ -290,7 +314,7 @@ function update(t, dtR) {
   if (G.slow) {
     const s = (G.slow.t += dtR);
     G.scale = s < 0.45 ? 0.05 : s < 1.5 ? 0.2 : s < 2.1 ? 0.2 + ((s - 1.5) / 0.6) * 0.8 : 1;
-    if (s >= 1.5 && !G.slow.unmuffled) { G.slow.unmuffled = true; SND.muffle(false); }
+    if (s >= 1.5 && !G.slow.unmuffled) { G.slow.unmuffled = true; SND.muffle(false); BGM.duck = 1; }
     if (s >= 2.1) { G.slow = null; G.scale = 1; }
   }
   const dt = dtR * G.scale;
@@ -353,6 +377,7 @@ function update(t, dtR) {
   }
   G.parts = G.parts.filter((p) => p.life > 0);
   updCam(dtR);
+  bgmTick(dtR);
 }
 
 function updCam(dtR) {
@@ -722,6 +747,7 @@ async function goBig() {
   try { wake = await navigator.wakeLock?.request("screen"); } catch {}
 }
 document.addEventListener("visibilitychange", async () => {
+  if (document.visibilityState === "hidden") BGM.el?.pause(); else if (BGM.on) BGM.el?.play().catch(() => {});
   if (document.visibilityState === "visible" && wake?.released !== false) { try { wake = await navigator.wakeLock?.request("screen"); } catch {} }
 });
 
@@ -735,7 +761,7 @@ addEventListener("keydown", (e) => {
 const MAX_DELAY = 1500;
 const CAL = { n: 8, period: 2000, start: 0, hits: [], timer: 0 };
 function calibStart() {
-  audioInit(); askSensor();
+  audioInit(); askSensor(); bgmStop();   // 박자 맞추기에 방해되지 않게
   show("calib"); G.state = "calib";
   CAL.hits = []; CAL.start = now() + 1200;
   $("calibMsg").textContent = `0 / ${CAL.n}`;
@@ -795,8 +821,8 @@ function meterLoop() {
 }
 
 // ---------- 시작 ----------
-$("play").onclick = async () => { audioInit(); askSensor(); goBig(); newGame(1); };
-$("play2").onclick = async () => { audioInit(); askSensor(); goBig(); newGame(2); };
+$("play").onclick = async () => { audioInit(); askSensor(); goBig(); bgmPlay(); newGame(1); };
+$("play2").onclick = async () => { audioInit(); askSensor(); goBig(); bgmPlay(); newGame(2); };
 $("turnGo").onclick = () => startTurn();
 $("toCalib").onclick = calibStart;
 $("again").onclick = () => newGame();
@@ -814,4 +840,4 @@ function frame(t) {
 requestAnimationFrame(frame);
 
 // 테스트용 핸들
-window.__hr = { G, S, swing, hit, contact, simulate };
+window.__hr = { G, S, BGM, swing, hit, contact, simulate };

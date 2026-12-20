@@ -84,6 +84,7 @@ public class MainActivity extends Activity {
             MIME.put("js", "text/javascript");
             MIME.put("css", "text/css");
             MIME.put("png", "image/png");
+            MIME.put("mp3", "audio/mpeg");
         }
 
         private final AssetManager assets;

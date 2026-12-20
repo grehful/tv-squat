@@ -16,6 +16,8 @@ DX="$(command -v dx || echo /usr/lib/android-sdk/build-tools/debian/dx)"
 rm -rf "$OUT"
 mkdir -p "$OUT/gen" "$OUT/classes" "$OUT/assets/www"
 cp "$GAME"/{index.html,game.js,physics.js} "$OUT/assets/www/"
+# 배경음악은 저장소에 올리지 않는다 (homerun/bgm.mp3 를 직접 넣으면 함께 묶임)
+[ -f "$GAME/bgm.mp3" ] && cp "$GAME/bgm.mp3" "$OUT/assets/www/" && echo "== 배경음악 포함"
 
 aapt package -f -m -J "$OUT/gen" -M "$HERE/AndroidManifest.xml" -S "$HERE/res" -I "$SDK"
 find "$HERE/src" "$OUT/gen" -name '*.java' > "$OUT/sources.txt"
