@@ -9,12 +9,12 @@ const rand = (a, b) => a + (b - a) * Math.random();
 const clamp = (v, a, b) => Math.max(a, Math.min(b, v));
 
 // ---------- 설정 ----------
-const DEF = { diff: 1, sens: 1, delay: 0, outs: 1, guide: 1, sound: 1, bgm: 2 };
+const DEF = { diff: 1, sens: 1, delay: 0, guide: 1, sound: 1, bgm: 2 };
 const S = (() => {
   try { return { ...DEF, ...JSON.parse(localStorage.getItem("hr-settings") || "{}") }; } catch { return { ...DEF }; }
 })();
 const save = () => { try { localStorage.setItem("hr-settings", JSON.stringify(S)); } catch {} };
-const OUTS = [5, 10, 15];
+const BALLS = 10;   // 한 사람이 치는 공 수
 const DIFF = [ // 구속(km/h) 범위, 변화구 비율
   { lo: 78, hi: 95, brk: 0.15 },
   { lo: 95, hi: 118, brk: 0.35 },
@@ -124,10 +124,7 @@ function audioInit() {
   for (let i = 0; i < len; i++) d[i] = Math.random() * 2 - 1;
   A.noise = buf;
   A.master = ac.createGain(); A.master.gain.value = S.sound ? 0.9 : 0; A.master.connect(ac.destination);
-  const src = ac.createBufferSource(); src.buffer = buf; src.loop = true;
-  A.crowdF = ac.createBiquadFilter(); A.crowdF.type = "bandpass"; A.crowdF.frequency.value = 900; A.crowdF.Q.value = 0.5;
-  A.crowdG = ac.createGain(); A.crowdG.gain.value = 0.05;
-  src.connect(A.crowdF).connect(A.crowdG).connect(A.master); src.start();
+  // 관중 소리(계속 깔리는 잡음)는 TV 지직거림처럼 들려서 넣지 않는다
 }
 function noise({ dur, type = "bandpass", freq = 1000, q = 1, gain = 0.5, at = 0, attack = 0.002 }) {
   if (!A.ctx) return;
@@ -165,9 +162,10 @@ const SND = {
     }
   },
   boom(at = 0) { noise({ dur: 0.9, type: "lowpass", freq: 320, gain: 0.55, at, attack: 0.005 }); tone({ f0: 80, f1: 35, dur: 0.6, gain: 0.35, at }); for (let i = 0; i < 10; i++) noise({ dur: 0.03, type: "highpass", freq: 3000, gain: 0.12, at: at + 0.25 + Math.random() * 0.6 }); },
-  crowd(level, t = 0.2) { A.crowdG?.gain.setTargetAtTime(level, A.ctx.currentTime, t); },
-  muffle(on) { A.crowdF?.frequency.setTargetAtTime(on ? 220 : 900, A.ctx.currentTime, on ? 0.05 : 0.4); },
-  ooh() { SND.crowd(0.22, 0.1); setTimeout(() => SND.crowd(0.05, 0.6), 900); },
+  // 관중 소리는 없앴으므로 아무것도 하지 않는다 (부르는 곳은 그대로 둠)
+  crowd() {},
+  muffle() {},
+  ooh() {},
 };
 
 // ---------- 배경음악 (bgm.mp3 가 같이 있을 때만) ----------
@@ -196,36 +194,64 @@ function bgmTick(dtR) {
 
 // ---------- 게임 상태 ----------
 const G = {
-  state: "title", t0: 0, outs: 0, hr: 0, perf: 0, longest: 0,
+  state: "title", t0: 0, balls: 0, hr: 0, perf: 0, longest: 0, total: 0, n: 1, cur: 0, players: [],
   pitch: null, flight: null, swing: null, swung: false, result: null,
   gt: 0, scale: 1, slow: null, shake: 0, flash: 0, hrFlash: 0,
   parts: [], trail: [], hitAt: null, fwUntil: 0,
 };
 const now = () => performance.now();
 
-// mode 1 = 혼자, 2 = 2인 대전 (1P가 아웃을 다 쓰면 폰을 넘겨 2P가 친다)
-const JERSEY = ["#1d2a5c", "#b3122e"];
-function newGame(mode = G.mode || 1) {
-  G.mode = mode; G.cur = 0; G.players = []; G.walkoff = false;
+// 한 사람당 공 10개. 여럿이면 차례로 치고, 홈런 수 → 홈런 비거리 합 순으로 순위를 정한다
+const JERSEY = ["#1d2a5c", "#b3122e", "#1f7a46", "#c85a12"];
+const PCOL = ["#ffd23f", "#ff7a8a", "#6fe39a", "#6cc8ff"];
+const rec = () => ({ hr: G.hr, total: G.total, longest: G.longest, perf: G.perf });
+const better = (a, b) => a.hr !== b.hr ? a.hr - b.hr : a.total - b.total; // >0 이면 a가 앞섬
+function leader(upto) {
+  let L = null, who = -1;
+  for (let i = 0; i < upto; i++) if (G.players[i] && (!L || better(G.players[i], L) > 0)) { L = G.players[i]; who = i; }
+  return { L, who };
+}
+function newGame(n = G.n || 1) {
+  G.n = n; G.cur = 0; G.players = []; G.walkoff = false;
   startTurn();
 }
 function startTurn() {
-  Object.assign(G, { outs: 0, hr: 0, perf: 0, longest: 0, parts: [], slow: null, scale: 1, flight: null, pitch: null, result: null, swing: null });
+  Object.assign(G, { balls: 0, hr: 0, perf: 0, longest: 0, total: 0, parts: [], slow: null, scale: 1, flight: null, pitch: null, result: null, swing: null });
   updHud(); show(null);
-  if (G.mode === 2) banner(`${G.cur + 1}P 타석`, G.cur ? `홈런 ${G.players[0].hr + 1}개면 바로 승리!` : "2P는 이 기록을 넘겨야 해요", G.cur ? "p2" : "");
-  toState("ready");
-  G.t0 += G.mode === 2 ? 1200 : 0;
+  if (G.n > 1) {
+    const { L } = leader(G.cur);
+    const sub = !L ? `공 ${BALLS}개 · 홈런을 많이 쳐서 기록을 세우세요` : G.cur === G.n - 1 ? `홈런 ${L.hr + 1}개면 바로 승리!` : `1위 기록: 홈런 ${L.hr}개 · ${L.total}m`;
+    banner(`${G.cur + 1}P 타석`, sub, "", PCOL[G.cur]);
+    toState("ready"); G.t0 += 1200;
+  } else toState("ready");
 }
 function turnOver() {
-  G.players[G.cur] = { hr: G.hr, longest: G.longest, perf: G.perf };
-  if (G.mode === 2 && G.cur === 0) {
-    G.cur = 1; toState("turn");
-    const a = G.players[0];
-    $("turnSum").textContent = `1P 홈런 ${a.hr}개${a.longest ? ` · 최장 ${a.longest}m` : ""}`;
-    $("turnGoal").textContent = `홈런 ${a.hr + 1}개를 치면 바로 승리 (${a.hr}개면 비거리 승부)`;
+  G.players[G.cur] = rec();
+  if (G.cur < G.n - 1) {
+    const prev = G.cur; G.cur++;
+    toState("turn");
+    $("turnHead").textContent = `${prev + 1}P 타석 끝! 홈런 ${G.players[prev].hr}개 · ${G.players[prev].total}m`;
+    $("turnRank").innerHTML = ranking(G.cur).map(rowHtml).join("");
+    $("turnBig").textContent = `${G.cur + 1}P 차례`; $("turnBig").style.color = PCOL[G.cur];
+    $("turnWho").textContent = `폰을 ${G.cur + 1}P에게 넘겨주세요. 손목 스트랩도 함께!`;
+    const { L } = leader(G.cur);
+    $("turnGoal").textContent = G.cur === G.n - 1
+      ? `마지막 타자! 홈런 ${L.hr + 1}개면 바로 승리 · ${L.hr}개면 비거리 합 ${L.total}m를 넘겨야 해요`
+      : `지금 1위: 홈런 ${L.hr}개 · 비거리 합 ${L.total}m`;
+    $("turnGo").textContent = `${G.cur + 1}P 플레이 볼!`;
     show("turn");
   } else finish();
 }
+// 순위: [{i, hr, total, longest, perf, rank}]
+function ranking(upto = G.n) {
+  const rows = [];
+  for (let i = 0; i < upto; i++) if (G.players[i]) rows.push({ i, ...G.players[i] });
+  rows.sort((a, b) => better(b, a));
+  rows.forEach((r, k) => (r.rank = k && better(rows[k - 1], r) === 0 ? rows[k - 1].rank : k + 1));
+  return rows;
+}
+const esc = (s) => String(s).replace(/[&<>"']/g, (c) => `&#${c.charCodeAt(0)};`);
+const rowHtml = (r) => `<div class="rk"><b>${r.rank}위</b><span style="color:${PCOL[r.i]}">${r.i + 1}P</span><span>홈런 <b>${r.hr}</b>개</span><span>비거리 합 ${esc(r.total)}m</span><small>최장 ${r.longest ? r.longest + "m" : "-"}</small></div>`;
 function toState(s) { G.state = s; G.t0 = now(); }
 
 function startPitch() {
@@ -257,6 +283,7 @@ function startPitch() {
     },
   };
   G.swung = false; G.trail = [];
+  G.balls++; updHud();
   $("pinfo").innerHTML = `<span>투구</span>${kind} ${Math.round(kmh)}km/h`;
 }
 
@@ -295,8 +322,7 @@ function hit(c) {
   else if (c.quality !== "weak") SND.ooh();
 }
 
-function endPlay(text, sub, cls, isOut) {
-  if (isOut) G.outs++;
+function endPlay(text, sub, cls) {
   updHud();
   banner(text, sub, cls);
   toState("result");
@@ -333,9 +359,9 @@ function update(t, dtR) {
       if (G.result?.miss) {
         const err = G.result.c.err; G.result = null;
         navigator.vibrate?.(15);
-        endPlay("헛스윙", timingText(err), "out", true);
+        endPlay("헛스윙", timingText(err), "out");
       } else {
-        endPlay("볼 넘김", "치지 않으면 아웃은 아니에요", "out", false);
+        endPlay("볼 넘김", "그냥 보내도 공 1개가 지나가요", "out");
       }
     }
   } else if (G.state === "flight") {
@@ -348,23 +374,23 @@ function update(t, dtR) {
       const d = Math.round(sim.dist);
       if (sim.homer) {
         G.hr++; if (c.quality === "perfect") G.perf++;
-        G.longest = Math.max(G.longest, d);
+        G.longest = Math.max(G.longest, d); G.total += d;
         banner(d >= 135 ? "초대형 홈런!" : "홈런!", `${d}m · 타구 ${Math.round(c.ev * 3.6)}km/h · 발사각 ${Math.round(c.launch)}°`, "hr long");
-        if (G.mode === 2 && G.cur === 1 && G.hr > G.players[0].hr) {
+        if (G.n > 1 && G.cur === G.n - 1 && G.hr > leader(G.cur).L.hr) {
           G.walkoff = true;
-          banner("끝내기 홈런!", `2P 역전승 · ${d}m`, "hr long");
+          banner("끝내기 홈런!", `${G.cur + 1}P 역전승 · ${d}m`, "hr long");
           G.fwUntil = now() + 6000; SND.crowd(0.85, 0.1);
         }
         updHud(); toState("result"); G.result = { hr: true };
       } else {
-        endPlay(describe(c, sim), `${sim.foul ? "" : d + "m · "}${timingText(c.err)}`, "out", true);
+        endPlay(describe(c, sim), `${sim.foul ? "" : d + "m · "}${timingText(c.err)}`, "out");
       }
     }
   } else if (G.state === "result") {
     const wait = G.result?.hr ? 3.4 : 2.0;
     if (el > wait && !G.slow) {
       G.result = null; G.flight = null; G.pitch = null;
-      if (G.outs >= OUTS[S.outs] || G.walkoff) turnOver(); else toState("ready");
+      if (G.balls >= BALLS || G.walkoff) turnOver(); else toState("ready");
     }
   }
 
@@ -638,11 +664,11 @@ function drawBatter() {
   ctx.fillStyle = "#141414"; ctx.fillRect(-0.42, -0.08, 0.24, 0.09); ctx.fillRect(0.3, -0.08, 0.24, 0.09);
   // 몸통 (등번호)
   ctx.save(); ctx.translate(0, -1.0); ctx.rotate(-0.08 + tw * 0.12);
-  ctx.fillStyle = JERSEY[G.mode === 2 ? G.cur : 0]; ctx.beginPath(); ctx.roundRect(-0.28, -0.6, 0.56, 0.64, 0.1); ctx.fill();
+  ctx.fillStyle = JERSEY[G.cur]; ctx.beginPath(); ctx.roundRect(-0.28, -0.6, 0.56, 0.64, 0.1); ctx.fill();
   ctx.scale(0.01, 0.01); ctx.fillStyle = "#ffd23f"; ctx.font = "bold 30px sans-serif"; ctx.textAlign = "center"; ctx.fillText("7", 0, -18);
   ctx.restore();
   // 팔과 배트
-  ctx.strokeStyle = JERSEY[G.mode === 2 ? G.cur : 0]; ctx.lineWidth = 0.13; ctx.lineCap = "round";
+  ctx.strokeStyle = JERSEY[G.cur]; ctx.lineWidth = 0.13; ctx.lineCap = "round";
   ctx.beginPath(); ctx.moveTo(-0.2, -1.5); ctx.lineTo(hand[0], hand[1]); ctx.moveTo(0.2, -1.5); ctx.lineTo(hand[0] + 0.04, hand[1] + 0.03); ctx.stroke();
   ctx.save(); ctx.translate(hand[0], hand[1]); ctx.rotate(-ang * D2R);
   if (G.swing && p > 0.2 && p < 0.8) { ctx.fillStyle = "rgba(255,255,255,.18)"; ctx.beginPath(); ctx.moveTo(0, 0); ctx.arc(0, 0, 0.9, 0, 0.9); ctx.closePath(); ctx.fill(); }
@@ -652,7 +678,7 @@ function drawBatter() {
   ctx.fillStyle = "#f2f2f2"; ctx.beginPath(); ctx.arc(hand[0], hand[1], 0.06, 0, Math.PI * 2); ctx.fill();
   // 헬멧
   ctx.fillStyle = "#e0ac84"; ctx.beginPath(); ctx.arc(0.02, -1.7, 0.13, 0, Math.PI * 2); ctx.fill();
-  ctx.fillStyle = JERSEY[G.mode === 2 ? G.cur : 0]; ctx.beginPath(); ctx.arc(0, -1.73, 0.15, Math.PI * 0.85, Math.PI * 2.15); ctx.fill();
+  ctx.fillStyle = JERSEY[G.cur]; ctx.beginPath(); ctx.arc(0, -1.73, 0.15, Math.PI * 0.85, Math.PI * 2.15); ctx.fill();
   ctx.fillRect(0.02, -1.74, 0.2, 0.05);
   ctx.restore();
 }
@@ -660,49 +686,55 @@ function drawBatter() {
 // ---------- HUD, 배너 ----------
 function updHud() {
   $("hrN").textContent = G.hr;
-  $("longN").textContent = G.longest ? G.longest + "m" : "-";
-  const n = OUTS[S.outs];
-  $("outs").innerHTML = Array.from({ length: n }, (_, i) => `<i class="${i < G.outs ? "x" : ""}"></i>`).join("");
-  $("whoBox").hidden = G.mode !== 2;
-  if (G.mode === 2) {
+  $("longN").textContent = G.total + "m";
+  $("ballsN").textContent = `남은 공 ${BALLS - G.balls}`;
+  $("outs").innerHTML = Array.from({ length: BALLS }, (_, i) => `<i class="${i < G.balls ? "x" : ""}"></i>`).join("");
+  $("whoBox").hidden = G.n < 2;
+  if (G.n > 1) {
     $("who").textContent = `${G.cur + 1}P`;
-    $("who").style.color = G.cur ? "#ff7a8a" : "var(--gold)";
-    $("goal").textContent = G.cur ? `목표 ${G.players[0].hr + 1}개` : "선공";
+    $("who").style.color = PCOL[G.cur];
+    const { L } = leader(G.cur);
+    $("goal").textContent = L ? `1위 ${L.hr}개` : "선공";
   }
 }
-function banner(title, sub, cls) {
+function banner(title, sub, cls, color) {
   const b = $("banner");
   b.className = ""; void b.offsetWidth;
   b.className = "show " + (cls || "");
   $("bTitle").textContent = title; $("bSub").textContent = sub || "";
+  $("bTitle").style.color = color || "";
 }
 function finish() {
   toState("over");
-  if (G.mode === 2) {
-    const z = { hr: 0, longest: 0, perf: 0 };
-    const a = G.players[0] || { hr: G.hr, longest: G.longest, perf: G.perf }, b = G.players[1] || z;
-    const stopped = !G.players[1];
-    const win = a.hr !== b.hr ? (a.hr > b.hr ? 0 : 1) : a.longest !== b.longest ? (a.longest > b.longest ? 0 : 1) : -1;
-    $("endHead").textContent = "2인 대전 결과";
-    $("endScore").textContent = `${a.hr} : ${b.hr}`;
-    $("endMsg").textContent = stopped ? "중간에 끝냈어요" : G.walkoff ? "2P 끝내기 홈런으로 역전승!" : win < 0 ? "무승부! 한 판 더?" : `${win + 1}P 승리!${a.hr === b.hr ? " (비거리 승부)" : ""}`;
-    $("endL1").textContent = "1P 최장"; $("endLong").textContent = a.longest ? a.longest + "m" : "-";
-    $("endL2").textContent = "2P 최장"; $("endPerf").textContent = b.longest ? b.longest + "m" : "-";
-    $("endL3").textContent = "퍼펙트 타격"; $("endBest").textContent = `${a.perf} : ${b.perf}`;
+  if (G.n > 1) {
+    if (!G.players[G.cur]) G.players[G.cur] = rec();
+    const rows = ranking(G.n), stopped = G.players.filter(Boolean).length < G.n;
+    const top = rows.filter((r) => r.rank === 1), second = rows[top.length];
+    $("endHead").textContent = `${G.n}명 대전 결과`;
+    $("endScore").textContent = top.length > 1 ? "무승부!" : `${top[0].i + 1}P 승리!`;
+    $("endScore").style.color = top.length > 1 ? "" : PCOL[top[0].i];
+    $("endMsg").textContent = stopped ? "중간에 끝냈어요"
+      : G.walkoff ? `${G.cur + 1}P 끝내기 홈런으로 역전승!`
+      : top.length > 1 ? "홈런 수도 비거리 합도 똑같아요. 한 판 더?"
+      : second && second.hr === top[0].hr ? `홈런 ${top[0].hr}개 동점, 비거리 합 ${top[0].total - second.total}m 차이로 승리!`
+      : `홈런 ${top[0].hr}개로 승리!`;
+    $("endRank").innerHTML = rows.map(rowHtml).join("");
+    $("endRank").hidden = false; $("endStats").hidden = true;
   } else {
     const nb = G.hr > best;
     if (nb) { best = G.hr; try { localStorage.setItem("hr-best", best); } catch {} }
     $("endHead").textContent = "홈런 더비 결과";
-    $("endScore").textContent = `홈런 ${G.hr}개`;
+    $("endScore").textContent = `홈런 ${G.hr}개`; $("endScore").style.color = "";
     $("endMsg").textContent = nb && G.hr > 0 ? "새 기록이에요!" : G.hr >= 5 ? "홈런 타자 등극!" : G.hr ? "좋은 스윙이었어요" : "다음엔 담장을 넘겨봐요";
-    $("endL1").textContent = "최장 비거리"; $("endLong").textContent = G.longest ? G.longest + "m" : "-";
-    $("endL2").textContent = "퍼펙트 타격"; $("endPerf").textContent = G.perf;
+    $("endL1").textContent = "비거리 합"; $("endLong").textContent = G.total + "m";
+    $("endL2").textContent = "최장 비거리"; $("endPerf").textContent = G.longest ? G.longest + "m" : "-";
     $("endL3").textContent = "최고 기록"; $("endBest").textContent = best + "개";
+    $("endRank").hidden = true; $("endStats").hidden = false;
   }
   show("end");
 }
 function show(id) {
-  for (const o of ["title", "settings", "calib", "end", "turn"]) $(o).classList.toggle("on", o === id);
+  for (const o of ["title", "settings", "calib", "end", "turn", "players"]) $(o).classList.toggle("on", o === id);
   $("hud").classList.toggle("on", !id);
   if (id === "title") refreshChips();
 }
@@ -746,8 +778,14 @@ async function goBig() {
   try { await screen.orientation?.lock?.("landscape"); } catch {}
   try { wake = await navigator.wakeLock?.request("screen"); } catch {}
 }
+// 앱이 내려가거나 화면이 꺼지면 모든 소리를 멈추고, 돌아오면 다시 켠다
+function appPause() { BGM.el?.pause(); A.ctx?.suspend?.().catch(() => {}); }
+function appResume() { A.ctx?.resume?.().catch(() => {}); if (BGM.on) BGM.el?.play().catch(() => {}); }
+window.__appPause = appPause; window.__appResume = appResume;   // 안드로이드 앱이 직접 부름
+addEventListener("pagehide", appPause);
+addEventListener("blur", () => { if (document.visibilityState === "hidden") appPause(); });
 document.addEventListener("visibilitychange", async () => {
-  if (document.visibilityState === "hidden") BGM.el?.pause(); else if (BGM.on) BGM.el?.play().catch(() => {});
+  if (document.visibilityState === "hidden") appPause(); else appResume();
   if (document.visibilityState === "visible" && wake?.released !== false) { try { wake = await navigator.wakeLock?.request("screen"); } catch {} }
 });
 
@@ -822,12 +860,14 @@ function meterLoop() {
 
 // ---------- 시작 ----------
 $("play").onclick = async () => { audioInit(); askSensor(); goBig(); bgmPlay(); newGame(1); };
-$("play2").onclick = async () => { audioInit(); askSensor(); goBig(); bgmPlay(); newGame(2); };
+$("play2").onclick = () => { show("players"); };
+$("pBack").onclick = () => show("title");
+for (const b of document.querySelectorAll("[data-n]")) b.onclick = () => { audioInit(); askSensor(); goBig(); bgmPlay(); newGame(+b.dataset.n); };
 $("turnGo").onclick = () => startTurn();
 $("toCalib").onclick = calibStart;
 $("again").onclick = () => newGame();
 $("home").onclick = () => { G.state = "title"; show("title"); };
-$("quit").onclick = (e) => { e.stopPropagation(); if (G.mode === 2) G.players[G.cur] = { hr: G.hr, longest: G.longest, perf: G.perf }; finish(); };
+$("quit").onclick = (e) => { e.stopPropagation(); finish(); };
 $("quit").addEventListener("pointerdown", (e) => e.stopPropagation());
 
 setCam(); updHud(); refreshChips();

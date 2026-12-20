@@ -61,11 +61,22 @@ public class MainActivity extends Activity {
                 | View.SYSTEM_UI_FLAG_LAYOUT_FULLSCREEN | View.SYSTEM_UI_FLAG_LAYOUT_HIDE_NAVIGATION);
     }
 
+    // 앱이 내려가면 게임 소리(WebAudio, 배경음악)와 타이머를 모두 멈춘다
     @Override
-    protected void onPause() { webView.onPause(); super.onPause(); }
+    protected void onPause() {
+        webView.evaluateJavascript("window.__appPause && window.__appPause()", null);
+        webView.onPause();
+        webView.pauseTimers();
+        super.onPause();
+    }
 
     @Override
-    protected void onResume() { super.onResume(); webView.onResume(); }
+    protected void onResume() {
+        super.onResume();
+        webView.resumeTimers();
+        webView.onResume();
+        webView.evaluateJavascript("window.__appResume && window.__appResume()", null);
+    }
 
     @Override
     public void onBackPressed() {

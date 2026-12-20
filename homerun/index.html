@@ -62,7 +62,11 @@ input[type=range]{width:100%;accent-color:var(--gold);height:44px}
 #banner .big{font-size:clamp(48px,12vw,140px);line-height:1;color:#fff;text-shadow:0 5px 0 rgba(0,0,0,.45),0 0 40px rgba(0,0,0,.5)}
 #banner.hr .big{color:var(--gold);text-shadow:0 6px 0 #b3400d,0 0 60px rgba(255,170,40,.8)}
 #banner.out .big{color:#e8ecff}
-#banner.p2 .big{color:#ff7a8a}
+.rank{display:grid;gap:6px;width:min(640px,100%);margin:0 auto}
+.rk{display:grid;grid-template-columns:3em 3em minmax(0,1fr) minmax(0,1.3fr) minmax(0,1fr);gap:8px;align-items:center;background:rgba(255,255,255,.07);border-radius:12px;padding:8px 14px;text-align:left}
+.rk span:nth-child(2){font-family:"Black Han Sans",sans-serif;font-size:22px}
+.rk small{color:var(--dim)}
+@media (max-width:560px){.rk{grid-template-columns:3em 3em minmax(0,1fr) minmax(0,1.3fr)}.rk small{display:none}}
 [hidden]{display:none!important}
 #banner p{margin:6px 0 0;font-size:clamp(15px,2.4vw,22px);font-weight:700;text-shadow:0 2px 6px #000}
 #banner.show{animation:pop 1.9s cubic-bezier(.2,1.4,.4,1) forwards}
@@ -94,7 +98,7 @@ input[type=range]{width:100%;accent-color:var(--gold);height:44px}
     </div>
     <div class="row">
       <button class="main" id="play">혼자 하기</button>
-      <button class="main" id="play2">2인 대전</button>
+      <button class="main" id="play2">여럿이 대전</button>
       <button class="ghost" id="toCalib">TV 지연 맞추기</button>
       <button class="ghost" id="toSet">설정</button>
     </div>
@@ -111,7 +115,6 @@ input[type=range]{width:100%;accent-color:var(--gold);height:44px}
       <span>스윙 감도</span><div class="seg" data-k="sens"><button>둔하게</button><button>보통</button><button>예민하게</button></div>
       <span>흔들어 보기</span><div><div class="meter"><i id="meterBar"></i><s id="meterThr"></s></div><small style="color:var(--dim)">폰을 휘두르면 흰 선을 넘을 때 스윙으로 인식해요</small></div>
       <span>TV 지연</span><div><div class="row" style="flex-wrap:nowrap"><button class="ghost" id="dMinus" aria-label="지연 20ms 줄이기">−20</button><input type="range" id="delay" min="0" max="1500" step="5"><button class="ghost" id="dPlus" aria-label="지연 20ms 늘리기">+20</button></div><small id="delayVal" style="color:var(--dim)"></small></div>
-      <span>아웃 수</span><div class="seg" data-k="outs"><button>5</button><button>10</button><button>15</button></div>
       <span>타이밍 가이드</span><div class="seg" data-k="guide"><button>끄기</button><button>켜기</button></div>
       <span>소리</span><div class="seg" data-k="sound"><button>끄기</button><button>켜기</button></div>
       <span class="bgmRow" hidden>배경음악</span><div class="seg bgmRow" data-k="bgm" hidden><button>끄기</button><button>작게</button><button>보통</button></div>
@@ -135,7 +138,8 @@ input[type=range]{width:100%;accent-color:var(--gold);height:44px}
     <h2 style="font-size:30px;color:var(--dim)" id="endHead">홈런 더비 결과</h2>
     <div class="big score" id="endScore">0</div>
     <div id="endMsg" style="font-weight:700;font-size:20px"></div>
-    <div class="stats">
+    <div class="rank" id="endRank" hidden></div>
+    <div class="stats" id="endStats">
       <div><small id="endL1">최장 비거리</small><b id="endLong">-</b></div>
       <div><small id="endL2">퍼펙트 타격</small><b id="endPerf">0</b></div>
       <div><small id="endL3">최고 기록</small><b id="endBest">0</b></div>
@@ -144,14 +148,23 @@ input[type=range]{width:100%;accent-color:var(--gold);height:44px}
   </div>
 </section>
 
-<section id="turn" class="ov" aria-label="공수 교대">
+<section id="players" class="ov" aria-label="인원 고르기">
   <div class="card" style="text-align:center">
-    <h2 style="font-size:30px;color:var(--dim)">1P 타석 끝!</h2>
-    <div id="turnSum" style="font-weight:700;font-size:22px"></div>
-    <div class="big" style="font-size:clamp(56px,13vw,120px);color:#ff7a8a;line-height:1">2P 차례</div>
-    <div style="font-size:18px">폰을 2P에게 넘겨주세요. 손목 스트랩도 함께!</div>
+    <h2 style="font-size:40px">몇 명이 할까요?</h2>
+    <p style="margin:0;color:var(--dim)">한 사람씩 공 10개를 치고 폰을 넘겨요. 홈런이 많은 사람이 이기고, 같으면 홈런 비거리 합이 긴 사람이 이겨요.</p>
+    <div class="row" style="justify-content:center"><button class="main" data-n="2">2명</button><button class="main" data-n="3">3명</button><button class="main" data-n="4">4명</button></div>
+    <div class="row" style="justify-content:center"><button class="ghost" id="pBack">뒤로</button></div>
+  </div>
+</section>
+
+<section id="turn" class="ov" aria-label="타자 교대">
+  <div class="card" style="text-align:center">
+    <h2 style="font-size:26px;color:var(--dim)" id="turnHead"></h2>
+    <div class="rank" id="turnRank"></div>
+    <div class="big" id="turnBig" style="font-size:clamp(52px,12vw,110px);line-height:1"></div>
+    <div id="turnWho" style="font-size:18px"></div>
     <div id="turnGoal" style="color:var(--gold);font-weight:700"></div>
-    <div class="row" style="justify-content:center"><button class="main" id="turnGo" style="font-size:22px">2P 플레이 볼!</button></div>
+    <div class="row" style="justify-content:center"><button class="main" id="turnGo" style="font-size:22px">플레이 볼!</button></div>
   </div>
 </section>
 
@@ -159,8 +172,8 @@ input[type=range]{width:100%;accent-color:var(--gold);height:44px}
   <div class="board">
     <div id="whoBox" hidden><small id="goal">선공</small><span class="big" id="who">1P</span></div>
     <div><small>홈런</small><span class="big" id="hrN">0</span></div>
-    <div><small>아웃</small><div class="outs" id="outs"></div></div>
-    <div><small>최장</small><b id="longN">-</b></div>
+    <div><small id="ballsN">남은 공 10</small><div class="outs" id="outs"></div></div>
+    <div><small>비거리 합</small><b id="longN">0m</b></div>
   </div>
   <div class="pinfo" id="pinfo"><span>투구</span>-</div>
   <div id="banner"><div class="big" id="bTitle"></div><p id="bSub"></p></div>
