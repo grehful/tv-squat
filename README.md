@@ -46,7 +46,10 @@ sudo apt-get install -y aapt apksigner zipalign dalvik-exchange android-sdk-plat
 
 폰을 배트처럼 휘둘러 홈런을 치는 게임이에요. 폰에서 게임을 켜고 TV로 **미러링**하면 끝입니다. 별도 설치나 PC는 필요 없어요.
 
-- 실행: 폰 브라우저(크롬/사파리)로 `homerun/index.html` 을 **https 주소**로 엽니다 (센서는 https에서만 동작)
+- 설치(안드로이드): `homerun/homerun.apk` 를 폰에서 받아 설치 → **홈런 더비** 앱 실행 → TV로 미러링
+  - GitHub에서 `homerun/homerun.apk` 파일을 열고 다운로드 버튼을 누르면 받을 수 있어요 (설치 시 "출처를 알 수 없는 앱" 허용)
+  - 직접 빌드: `./homerun/android/build.sh` → `homerun/android/build/homerun.apk`
+- 브라우저로도 실행 가능: `homerun/index.html` 을 **https 주소**로 열면 됩니다 (센서는 https에서만 동작)
 - 퍼펙트 타이밍 + 센 스윙 → 슬로우 모션, 집중선, 진동 연출 후 **홈런 불꽃놀이**
 - **TV 지연 맞추기**: 미러링은 화면이 0.1~0.3초 늦게 보여요. 번쩍이는 원에 맞춰 8번 휘두르면 지연을 재서, 판정을 TV 화면 기준으로 맞춰줍니다
 - 설정: 난이도(구속), 스윙 감도(흔들어 보기 미터), 아웃 수, 타이밍 가이드, 소리

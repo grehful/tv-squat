@@ -3,7 +3,7 @@ name: Android APK
 on:
   push:
     branches: ["**"]
-    paths: ["android/**", "web/**", "scripts/download_vendor.py", ".github/workflows/android.yml"]
+    paths: ["android/**", "web/**", "homerun/**", "scripts/download_vendor.py", ".github/workflows/android.yml"]
   workflow_dispatch:
 
 jobs:
@@ -21,7 +21,13 @@ jobs:
           node --test tests/*.mjs
       - name: Build APK
         run: ./android/build.sh
+      - name: Build Home Run Derby APK
+        run: ./homerun/android/build.sh
       - uses: actions/upload-artifact@v4
         with:
           name: tv-squat-apk
           path: android/build/tv-squat.apk
+      - uses: actions/upload-artifact@v4
+        with:
+          name: homerun-apk
+          path: homerun/android/build/homerun.apk
