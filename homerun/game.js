@@ -696,16 +696,19 @@ function drawLeg(hip, ankle, bend, sock, toe = 1, heel = 0) {
 // ang 배트 각도(도), hx/hy 손 위치, tilt 몸통 회전, shift 체중 이동, drop 무릎 낮춤,
 // ff 앞발 위치, fl 앞발 들기, pivot 뒷발 뒤꿈치 들기(0~1), head 고개
 const STANCE = { ang: 112, hx: -0.1, hy: -1.36, tilt: -0.1, shift: 0, drop: 0, ff: 0.3, fl: 0, pivot: 0, head: 0 };
+// 배트 각도가 커지는 방향 = 화면에서 시계 반대 방향.
+// 머리 뒤 → 뒤로 눕혔다가 → 홈플레이트 위 수평(임팩트) → 위로 솟구쳐 → 어깨 너머 등 뒤로 감기는 피니시
 const SWING_KEYS = [
   [0, STANCE],
-  [0.05, { ang: 78, hx: 0.0, hy: -1.27, tilt: -0.03, shift: 0.04, drop: 0.03, ff: 0.37, fl: 0.03, pivot: 0.3, head: 0 }],
-  [0.1, { ang: -5, hx: 0.28, hy: -1.05, tilt: 0.1, shift: 0.09, drop: 0.05, ff: 0.4, fl: 0, pivot: 0.8, head: 0.04 }], // 임팩트
-  [0.19, { ang: -100, hx: 0.33, hy: -1.13, tilt: 0.16, shift: 0.1, drop: 0.045, ff: 0.4, fl: 0, pivot: 1, head: 0.08 }],
-  [0.4, { ang: -200, hx: 0.04, hy: -1.5, tilt: 0.19, shift: 0.08, drop: 0.02, ff: 0.4, fl: 0, pivot: 1, head: 0.1 }],
-  [0.7, { ang: -212, hx: 0.0, hy: -1.52, tilt: 0.17, shift: 0.07, drop: 0.02, ff: 0.4, fl: 0, pivot: 1, head: 0.08 }],
-  [1.25, { ...STANCE, ang: STANCE.ang - 360 }],
+  [0.05, { ang: 200, hx: -0.04, hy: -1.2, tilt: -0.04, shift: 0.04, drop: 0.03, ff: 0.37, fl: 0.03, pivot: 0.3, head: 0 }],
+  [0.1, { ang: 358, hx: 0.28, hy: -1.05, tilt: 0.1, shift: 0.09, drop: 0.05, ff: 0.4, fl: 0, pivot: 0.8, head: 0.04 }], // 임팩트
+  [0.17, { ang: 430, hx: 0.35, hy: -1.2, tilt: 0.17, shift: 0.1, drop: 0.045, ff: 0.4, fl: 0, pivot: 1, head: 0.08 }],
+  [0.27, { ang: 495, hx: 0.22, hy: -1.5, tilt: 0.21, shift: 0.09, drop: 0.03, ff: 0.4, fl: 0, pivot: 1, head: 0.1 }],
+  [0.42, { ang: 548, hx: 0.04, hy: -1.62, tilt: 0.24, shift: 0.08, drop: 0.02, ff: 0.4, fl: 0, pivot: 1, head: 0.12 }], // 피니시
+  [0.85, { ang: 556, hx: 0.02, hy: -1.63, tilt: 0.23, shift: 0.07, drop: 0.02, ff: 0.4, fl: 0, pivot: 1, head: 0.1 }],  // 피니시 유지
+  [1.4, { ...STANCE, ang: STANCE.ang + 360 }],
 ];
-const SWING_END = 1.25;
+const SWING_END = 1.4;
 // 키 사이를 속도까지 이어지게(에르미트 곡선) 보간해서 끊김 없이 움직인다
 function swingPose(t) {
   const K = SWING_KEYS;
