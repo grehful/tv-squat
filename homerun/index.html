@@ -106,7 +106,7 @@ input[type=range]{width:100%;accent-color:var(--gold);height:44px}
       <span>난이도</span><div class="seg" data-k="diff"><button>쉬움</button><button>보통</button><button>어려움</button></div>
       <span>스윙 감도</span><div class="seg" data-k="sens"><button>둔하게</button><button>보통</button><button>예민하게</button></div>
       <span>흔들어 보기</span><div><div class="meter"><i id="meterBar"></i><s id="meterThr"></s></div><small style="color:var(--dim)">폰을 휘두르면 흰 선을 넘을 때 스윙으로 인식해요</small></div>
-      <span>TV 지연</span><div><input type="range" id="delay" min="0" max="500" step="5"><small id="delayVal" style="color:var(--dim)"></small></div>
+      <span>TV 지연</span><div><div class="row" style="flex-wrap:nowrap"><button class="ghost" id="dMinus" aria-label="지연 20ms 줄이기">−20</button><input type="range" id="delay" min="0" max="1500" step="5"><button class="ghost" id="dPlus" aria-label="지연 20ms 늘리기">+20</button></div><small id="delayVal" style="color:var(--dim)"></small></div>
       <span>아웃 수</span><div class="seg" data-k="outs"><button>5</button><button>10</button><button>15</button></div>
       <span>타이밍 가이드</span><div class="seg" data-k="guide"><button>끄기</button><button>켜기</button></div>
       <span>소리</span><div class="seg" data-k="sound"><button>끄기</button><button>켜기</button></div>
@@ -118,7 +118,7 @@ input[type=range]{width:100%;accent-color:var(--gold);height:44px}
 <section id="calib" class="ov" aria-label="TV 지연 맞추기">
   <div class="card" style="text-align:center">
     <h2 style="font-size:32px">TV 지연 맞추기</h2>
-    <p style="margin:0;color:var(--dim)"><b style="color:var(--ink)">TV 화면</b>을 보면서, 원이 노랗게 번쩍이는 순간에 맞춰 폰을 휘두르거나 화면을 탭하세요. 8번 하면 끝나요.</p>
+    <p style="margin:0;color:var(--dim)"><b style="color:var(--ink)">TV 화면</b>을 보면서, 원이 노랗게 번쩍이는 순간에 맞춰 폰을 휘두르거나 화면을 탭하세요. 2초마다 번쩍이고, 8번 하면 끝나요. (최대 1.5초 지연까지 잴 수 있어요)</p>
     <div class="lamp" id="lamp"></div>
     <p id="calibMsg" style="margin:0;font-weight:700">0 / 8</p>
     <div class="row" style="justify-content:center"><button id="calibAgain" class="ghost">다시</button><button id="calibDone">완료</button></div>

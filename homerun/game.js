@@ -676,7 +676,8 @@ addEventListener("keydown", (e) => {
 });
 
 // ---------- TV 지연 보정 ----------
-const CAL = { n: 8, period: 1100, start: 0, hits: [], timer: 0 };
+const MAX_DELAY = 1500;
+const CAL = { n: 8, period: 2000, start: 0, hits: [], timer: 0 };
 function calibStart() {
   audioInit(); askSensor();
   show("calib"); G.state = "calib";
@@ -694,13 +695,13 @@ function calibStart() {
 function calibHit(t) {
   if (t < CAL.start || CAL.hits.length >= CAL.n) return;
   let off = (t - CAL.start) % CAL.period;   // 마지막 번쩍임 이후 경과
-  if (off > CAL.period * 0.8) off -= CAL.period; // 살짝 일찍 친 경우
+  if (off > CAL.period * 0.85) off -= CAL.period; // 살짝 일찍 친 경우
   CAL.hits.push(off);
   const done = CAL.hits.length >= CAL.n;
   if (done) {
     const sorted = CAL.hits.slice(2).sort((a, b) => a - b); // 처음 2번은 연습
     const med = sorted[sorted.length >> 1];
-    S.delay = clamp(Math.round(med / 5) * 5, 0, 500); save();
+    S.delay = clamp(Math.round(med / 5) * 5, 0, MAX_DELAY); save();
     $("calibMsg").textContent = `측정 끝! TV 지연 약 ${S.delay}ms 로 맞췄어요`;
   } else $("calibMsg").textContent = `${CAL.hits.length} / ${CAL.n}`;
 }
@@ -716,7 +717,7 @@ function syncSettings() {
     [...el.children].forEach((b, i) => b.setAttribute("aria-pressed", String(S[k] === i)));
   }
   $("delay").value = S.delay;
-  $("delayVal").textContent = `${S.delay}ms (미러링은 보통 100~250ms)`;
+  $("delayVal").textContent = `${S.delay}ms · 헛스윙 때 "늦었어요"가 자주 뜨면 올리고, "빨랐어요"가 뜨면 내리세요`;
   const s = SENS[S.sens];
   $("meterThr").style.left = (s.thr / 2000) * 100 + "%";
 }
@@ -727,6 +728,7 @@ for (const el of document.querySelectorAll(".seg")) {
   }));
 }
 $("delay").oninput = (e) => { S.delay = +e.target.value; save(); syncSettings(); };
+for (const [id, d] of [["dMinus", -20], ["dPlus", 20]]) $(id).onclick = () => { S.delay = clamp(S.delay + d, 0, MAX_DELAY); save(); syncSettings(); };
 $("toSet").onclick = () => { askSensor(); syncSettings(); show("settings"); G.state = "settings"; meterLoop(); };
 $("setDone").onclick = () => { G.state = "title"; show("title"); };
 function meterLoop() {
